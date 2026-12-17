@@ -10,6 +10,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - CSS animations and CSS transforms on a shape were lost when `roughen()`
   replaced it; they now carry over to the replacement.
+- Tooltips (`<title>`, `<desc>`), line caps, line joins and a static dash offset
+  of a shape were lost; tooltips also react between the lines of a hachure.
 - `fill` or `stroke` animated on a surrounding group did not reach the redrawn
   shapes, for SMIL and CSS alike.
 

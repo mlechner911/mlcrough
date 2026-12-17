@@ -47,14 +47,17 @@ const OPAQUE_SUBTREES = new Set([
 const PRESENTATION = [
   'fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-dashoffset',
   'opacity', 'fill-opacity', 'stroke-opacity', 'display', 'visibility', 'color',
-  'font-size', 'text-anchor',
+  'font-size', 'text-anchor', 'pointer-events', 'stroke-linecap', 'stroke-linejoin',
 ];
 
-/** Properties that children inherit. `opacity` and `display` deliberately do not. */
+/**
+ * Properties that children inherit. `opacity` and `display` deliberately do not.
+ * Line caps and joins do, but the drawn paths inherit those by themselves.
+ */
 const INHERITED = [
   'fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-dashoffset',
   'fill-opacity', 'stroke-opacity', 'visibility', 'color',
-  'font-size', 'text-anchor',
+  'font-size', 'text-anchor', 'pointer-events',
 ];
 
 /** How the plate behind a label is drawn. See `RoughenOptions.textBackground`. */
@@ -384,7 +387,30 @@ function redraw(doc: Document, shape: Placed, extra: Options): string | null {
   if (el.children.length || cssAnimated.size) carryPathLength(group, drawable.sets, el.attrs['pathLength']);
 
   const inner = group.children.map(serializeSVG).join('');
-  return openTag('g', attrs, false) + inner + '</g>';
+  return openTag('g', attrs, false) + tooltip(rc, shape, shapeOptions, drawable.sets) + inner + '</g>';
+}
+
+/**
+ * The `<title>` and `<desc>` of a shape. Browsers show a title as the tooltip
+ * of the element it is the first child of.
+ */
+function tooltip(rc: MLCRoughSVG<SVGNode>, shape: Placed, options: Options, sets: OpSet[]): string {
+  const about = shape.el.children.filter((c) => c.type === 'element' && (c.tag === 'title' || c.tag === 'desc'));
+  if (!about.length) return '';
+  const hasGaps = sets.some((set) => set.type === 'fillSketch');
+  return serializeXml(about) + (hasGaps ? solidArea(rc, shape, options) : '');
+}
+
+/**
+ * An invisible area over a sketched fill, so that its tooltip also shows
+ * between the lines. Styled inline, lest a stylesheet rule for paths paint it.
+ */
+function solidArea(rc: MLCRoughSVG<SVGNode>, { el, style }: Placed, options: Options): string {
+  if (style['pointer-events'] === 'none') return '';
+  const solid = draw(rc.generator, el.tag, el.attrs, { ...options, fillStyle: 'solid', stroke: 'none' });
+  const area = solid?.sets.find((set) => set.type === 'fillPath');
+  if (!area) return '';
+  return openTag('path', { d: rc.opsToPath(area).trim(), style: 'fill:none;stroke:none;pointer-events:all' }, true);
 }
 
 /** Authors animate a line being drawn by declaring its length to be 1. */
@@ -436,6 +462,10 @@ function groupAttrs(
   if (!releasePaint(group, sets, live)) return null;
 
   const attrs = wrapperAttrs(el, style);
+  // Only when set here: an offset animated further up has to come through.
+  if (style['stroke-dashoffset'] && computeStyle(el, stack, doc.rules, {})['stroke-dashoffset']) {
+    attrs['stroke-dashoffset'] = style['stroke-dashoffset'];
+  }
   // An opacity animated further up must not be pinned down here.
   for (const prop of live) delete attrs[prop];
   for (const prop of ownLive) if (style[prop]) attrs[prop] = style[prop];
@@ -469,6 +499,10 @@ function wrapperAttrs(el: XmlElement, style: Record<string, string>): Record<str
   for (const prop of ['opacity', 'fill-opacity', 'stroke-opacity']) {
     const value = usable(style[prop]);
     if (value !== undefined && value !== '1') wrapper[prop] = value;
+  }
+  for (const prop of ['stroke-linecap', 'stroke-linejoin']) {
+    const value = usable(style[prop]);
+    if (value !== undefined) wrapper[prop] = value;
   }
   if (el.attrs['clip-path']) wrapper['clip-path'] = el.attrs['clip-path'];
   if (el.attrs['filter']) wrapper['filter'] = el.attrs['filter'];

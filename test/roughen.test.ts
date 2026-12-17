@@ -90,6 +90,37 @@ describe('paint', () => {
   });
 });
 
+describe('tooltips', () => {
+  const tip = '<title>Q3 &amp; Q4: <![CDATA[<12>]]></title>';
+
+  it('keeps title and desc, the title as first child of the replacement', () => {
+    const out = roughen(wrap(`<circle r="9" stroke="#000" fill="none">${tip}<desc>d</desc></circle>`));
+    expect(out).toContain(`<g>${tip}<desc>d</desc><path`);
+    expect(out).not.toContain('pointer-events');
+  });
+
+  it('covers a sketched fill with an invisible area, so the gaps react too', () => {
+    const out = roughen(wrap(`<rect width="20" height="10" fill="#f00">${tip}</rect>`));
+    expect(out).toMatch(/<\/title><path d="M[^"]+" style="fill:none;stroke:none;pointer-events:all"\/>/);
+  });
+
+  it.each([
+    ['a solid fill', `<rect width="20" height="10" fill="url(#g)">${tip}</rect>`],
+    ['a shape without a tooltip', '<rect width="20" height="10" fill="#f00"/>'],
+    ['a shape that ignores the pointer', `<g pointer-events="none"><rect width="20" height="10" fill="#f00">${tip}</rect></g>`],
+  ])('adds no area for %s', (_name, markup) => {
+    expect(roughen(wrap(markup))).not.toContain('pointer-events:all');
+  });
+});
+
+describe('line style', () => {
+  it('keeps caps, joins and a dash offset', () => {
+    const attrs = 'stroke-linecap="round" stroke-linejoin="bevel"';
+    const out = roughen(wrap(`<path d="M0 0 L20 20" stroke="#000" stroke-dasharray="4" stroke-dashoffset="2" ${attrs}/>`));
+    expect(out).toContain(`<g ${attrs} stroke-dashoffset="2">`);
+  });
+});
+
 describe('the viewport', () => {
   it('grows the viewBox so wandering strokes are not clipped', () => {
     const out = roughen(wrap('<rect width="20" height="10" stroke="#000"/>'), { padding: 4 });

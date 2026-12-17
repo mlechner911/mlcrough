@@ -172,7 +172,8 @@ backend — and the whole chain has to run on a server or in a build step.
 `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon` and `path` are
 replaced, each by a group of hand-drawn paths. The replacement takes the exact
 place of the element it stands for, so every enclosing `transform` still
-applies and no coordinate is recomputed.
+applies and no coordinate is recomputed. A `<title>` inside the shape moves along,
+so its tooltip keeps working, also between the lines of a hachure.
 
 Everything else is passed through byte for byte: text, the surrounding markup,
 comments, entity references, attribute quoting. Referenced material is left
