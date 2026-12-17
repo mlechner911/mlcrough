@@ -65,7 +65,7 @@ into the document.
 
 ## Limits
 
-Four things `roughen()` cannot do today, and knowing them beats discovering
+Three things `roughen()` cannot do today, and knowing them beats discovering
 them:
 
 - **`<use>` is skipped.** If you reference an element instead of writing it out
@@ -74,7 +74,5 @@ them:
   clean failure.
 - **Relative measurements are passed over.** A shape with `width="50%"` stays as
   it is: there is no viewport here to resolve that against.
-- **CSS animations on a shape are lost.** The replacement does not carry the
-  shape's `class`. On a surrounding group they work, and SMIL works everywhere.
 - **External stylesheets are not fetched.** What is resolved is what stands in
   the document.

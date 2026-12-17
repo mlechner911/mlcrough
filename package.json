@@ -1,6 +1,6 @@
 {
   "name": "mlcrough",
-  "version": "5.4.0",
+  "version": "5.4.1",
   "description": "Create graphics using SVG with a hand-drawn, sketchy, appearance.",
   "type": "module",
   "main": "dist/mlcrough.js",

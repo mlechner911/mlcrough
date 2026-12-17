@@ -4,7 +4,7 @@
 
 | Teil | Wo | Version |
 | :--- | :--- | :--- |
-| Bibliothek und CLI | [`mlcrough`](https://www.npmjs.com/package/mlcrough) auf npm | 5.4.0 |
+| Bibliothek und CLI | [`mlcrough`](https://www.npmjs.com/package/mlcrough) auf npm | 5.4.1 |
 
 Ohne Bündler geht es auch, über einen CDN:
 
@@ -19,7 +19,7 @@ Ohne Bündler geht es auch, über einen CDN:
 [github.com/mlechner911/mlcrough](https://github.com/mlechner911/mlcrough)
 
 - `src/roughen.ts` — die Transformation aus Kapitel 3
-- `src/animate.ts` — überträgt Animationen auf die Skizze
+- `src/animate.ts`, `src/css-motion.ts` — überträgt Animationen auf die Skizze
 - `src/css.ts` — die Kaskaden-Auflösung, ohne die die Farben nicht zu finden wären
 - `src/xml.ts` — der Leser, der alles Unangetastete byteweise zurückgibt
 - `src/fillers/` — die elf Füllstile aus Kapitel 4

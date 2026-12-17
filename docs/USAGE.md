@@ -183,7 +183,7 @@ that is what you want.
 
 ### Animated documents
 
-SMIL animations survive. One that sits on a group keeps working as it is; one
+SMIL and CSS animations survive. One that sits on a group keeps working as it is; one
 inside a shape moves to wherever it takes effect after redrawing:
 
 | Animated | What happens |
@@ -198,8 +198,16 @@ coordinates animated at different rhythms, and where a hachure fill needs a
 different number of lines from one keyframe to the next — `fillStyle: 'solid'`
 avoids the last one.
 
-CSS animations work on groups, but not on the shapes themselves: the
-replacement does not carry the shape's `class`.
+For CSS, the replacement takes over the shape's `class` and, where a selector
+names the element (`rect { animation: … }`), gets the animation as an inline
+style. Three things to know:
+
+- Keyframes that change geometry (`r`, `width`, `d`, …) leave the shape
+  unsketched.
+- So do keyframes for `fill` on a hachure, which is made of strokes. Use
+  `fillStyle: 'solid'` there.
+- A line that draws itself through `stroke-dashoffset` does so segment by
+  segment, and is complete earlier than the original.
 
 ### Colours usually live in a stylesheet
 

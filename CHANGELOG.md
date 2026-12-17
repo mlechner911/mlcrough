@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.4.1] — 2026-12-17
+
+### Fixed
+
+- CSS animations and CSS transforms on a shape were lost when `roughen()`
+  replaced it; they now carry over to the replacement.
+- `fill` or `stroke` animated on a surrounding group did not reach the redrawn
+  shapes, for SMIL and CSS alike.
+
+### Changed
+
+- The toolchain moved to TypeScript 7, with Biome instead of ESLint and
+  rolldown-plugin-dts instead of dts-bundle-generator. The public typings are
+  unchanged.
+
 ## [5.4.0] — 2026-12-17
 
 ### Added

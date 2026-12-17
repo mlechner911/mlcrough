@@ -113,7 +113,7 @@ proportional face and sits visibly wrong for a condensed or monospaced one.
 
 ## Animated documents
 
-Since 5.4.0, SMIL animations survive. On a group they keep running as they are.
+SMIL animations survive since 5.4.0, CSS animations since 5.4.1. On a group they keep running as they are.
 Inside a shape they move along: `transform` and `opacity` to the group that
 replaces it, `fill` and `stroke` to the drawn lines carrying that paint. Where
 the geometry itself moves — `points`, `d`, `cx` — the shape is redrawn at every
@@ -122,8 +122,9 @@ interpolate between the sketches.
 
 What cannot be carried over stays unsketched rather than standing still.
 Relative values (`by`) are one case, a hachure that needs a different number of
-lines from one keyframe to the next is another; `fillStyle: 'solid'` avoids the
-latter.
+lines from one keyframe to the next is another, and so is a hachure whose `fill`
+is animated by CSS; `fillStyle: 'solid'` avoids both. Geometry animated by CSS
+(`r`, `width`) always stays unsketched.
 
 ## Reproducibility
 

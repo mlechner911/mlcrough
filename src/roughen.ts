@@ -12,12 +12,16 @@
 // same position in the tree as the element it stands in for, so every group
 // transform above it still applies and no coordinate has to be re-projected.
 // Only a transform on the shape element itself has to be carried over, and it
-// moves to the wrapping group. The same goes for animations — see animate.ts.
+// moves to the wrapping group. The same goes for animations — see
+// animate.ts for SMIL and css-motion.ts for CSS.
 
-import type { Drawable, Options, SVGNode } from './core';
+import type { Drawable, OpSet, Options, SVGNode } from './core';
 import type { Point } from './geometry';
 import { MLCRoughGenerator } from './generator';
-import { attachAnimations, collectRemoteAnimations, planAnimations } from './animate';
+import { attachAnimations, collectRemoteAnimations, paintAnimatedBy, planAnimations } from './animate';
+import {
+  type Keyframes, animatedProps, isPortable, livePaint, motionAttrs, parseKeyframes, releasePaint, shieldSketch,
+} from './css-motion';
 import { MLCRoughSVG, StringRenderer, serializeSVG } from './svg';
 import { type CssRule, type StyledElement, cascade, parseInlineStyle, parseStylesheet } from './css';
 import { type XmlElement, type XmlNode, openTag, parseXml, serializeXml } from './xml';
@@ -171,6 +175,26 @@ function roundedRectPath(x: number, y: number, w: number, h: number, rx: number,
   ].join(' ');
 }
 
+/** What redrawing needs to know about the document as a whole. */
+interface Document {
+  rc: MLCRoughSVG<SVGNode>;
+  rules: CssRule[];
+  keyframes: Keyframes;
+  /** Animations that name their target by id. */
+  remoteAnimations: Map<string, XmlElement[]>;
+}
+
+/** An element in its place in the document. */
+interface Placed {
+  el: XmlElement;
+  /** Its computed style. */
+  style: Record<string, string>;
+  /** Its ancestors, ending with the element itself. */
+  stack: StyledElement[];
+  /** Paint properties that something above it animates. */
+  live: string[];
+}
+
 /**
  * Redraws every shape in an SVG document in a hand-drawn style.
  *
@@ -186,13 +210,18 @@ export function roughen(svg: string, options?: RoughenOptions): string {
   const pad = padding ?? (2 + 2 * (drawOptions.roughness ?? 1));
 
   const tree = parseXml(svg);
-  const rules = collectStyles(tree);
-  const remoteAnimations = collectRemoteAnimations(tree);
-  const rc = new MLCRoughSVG<SVGNode>(new StringRenderer(), { options: drawOptions });
+  const css = collectStyles(tree);
+  const doc: Document = {
+    rc: new MLCRoughSVG<SVGNode>(new StringRenderer(), { options: drawOptions }),
+    rules: css.flatMap((text, i) => parseStylesheet(text, i * 1e6)),
+    keyframes: parseKeyframes(css.join('\n')),
+    remoteAnimations: collectRemoteAnimations(tree),
+  };
+  const { rules } = doc;
 
   let index = 0;
 
-  const walk = (nodes: XmlNode[], ancestors: StyledElement[], inherited: Record<string, string>): void => {
+  const walk = (nodes: XmlNode[], ancestors: StyledElement[], inherited: Record<string, string>, live: string[]): void => {
     for (let i = 0; i < nodes.length; i++) {
       const node = nodes[i];
       if (node.type !== 'element') continue;
@@ -216,7 +245,7 @@ export function roughen(svg: string, options?: RoughenOptions): string {
         const shape: ShapeInfo = { tag: node.tag, attrs: node.attrs, style, index };
         const extra = onShape ? onShape(shape) : undefined;
         if (extra === false) continue;
-        const replacement = redraw(rc, node, style, { ...(extra || {}), seed: seedFor(baseSeed, index) }, remoteAnimations.get(node.attrs['id']) ?? []);
+        const replacement = redraw(doc, { el: node, style, stack, live }, { ...(extra || {}), seed: seedFor(baseSeed, index) });
         if (replacement) {
           nodes[i] = { type: 'raw', text: replacement };
           index++;
@@ -228,11 +257,11 @@ export function roughen(svg: string, options?: RoughenOptions): string {
       for (const prop of INHERITED) {
         if (style[prop] !== undefined) passDown[prop] = style[prop];
       }
-      walk(node.children, stack, passDown);
+      walk(node.children, stack, passDown, liveBelow(doc, { el: node, style, stack, live }));
     }
   };
 
-  walk(tree, [], {});
+  walk(tree, [], {}, []);
   if (pad > 0) {
     for (const node of tree) {
       if (node.type === 'element' && node.tag === 'svg') { padViewport(node, pad); break; }
@@ -281,22 +310,13 @@ function padViewport(svg: XmlElement, pad: number): void {
   }
 }
 
-/** Gathers every `<style>` element in the document into one rule list. */
-function collectStyles(nodes: XmlNode[]): CssRule[] {
-  const rules: CssRule[] = [];
-  const visit = (list: XmlNode[]): void => {
-    for (const node of list) {
-      if (node.type !== 'element') continue;
-      if (node.tag === 'style') {
-        const text = node.children.map((c) => (c.type === 'raw' ? c.text : '')).join('');
-        rules.push(...parseStylesheet(text, rules.length));
-        continue;
-      }
-      visit(node.children);
-    }
-  };
-  visit(nodes);
-  return rules;
+/** Gathers the text of every `<style>` element in the document. */
+function collectStyles(nodes: XmlNode[]): string[] {
+  return nodes.flatMap((node) => {
+    if (node.type !== 'element') return [];
+    if (node.tag !== 'style') return collectStyles(node.children);
+    return [node.children.map((c) => (c.type === 'raw' ? c.text : '')).join('')];
+  });
 }
 
 /** Applies the cascade for one element: inherited → attributes → CSS → inline. */
@@ -332,17 +352,51 @@ function computeStyle(
  * units, such as a width given in percent, and for an animation that cannot be
  * carried over.
  */
-function redraw(
-  rc: MLCRoughSVG<SVGNode>,
-  el: XmlElement,
-  style: Record<string, string>,
-  extra: Options,
-  remoteAnimations: XmlElement[],
-): string | null {
+function redraw(doc: Document, shape: Placed, extra: Options): string | null {
+  const { rc } = doc;
+  const { el, style } = shape;
   if (style['display'] === 'none' || style['visibility'] === 'hidden') return null;
-  const animations = planAnimations(el, remoteAnimations);
-  if (!animations) return null;
+  const animations = planAnimations(el, doc.remoteAnimations.get(el.attrs['id']) ?? []);
+  const cssAnimated = animatedProps(style, doc.keyframes);
+  if (!animations || !isPortable(cssAnimated)) return null;
 
+  const shapeOptions = paintOptions(style, extra);
+  if (!shapeOptions) return null;
+
+  // Keyframes are drawn one by one and must all wobble alike, also when the
+  // caller asked for a different look on every run.
+  if (animations.geometry.length && !shapeOptions.seed) shapeOptions.seed = MLCRoughGenerator.newSeed();
+
+  const drawable = draw(rc.generator, el.tag, el.attrs, shapeOptions);
+  if (!drawable?.sets.length) return null;
+  const group = rc.draw(drawable);
+
+  carryMarkers(group, el);
+  const carried = attachAnimations(
+    animations, el, group, drawable.sets,
+    (attrs) => draw(rc.generator, el.tag, attrs, shapeOptions),
+    (set) => rc.opsToPath(set, drawable.options.fixedDecimalPlaceDigits),
+  );
+  if (!carried) return null;
+
+  const attrs = groupAttrs(doc, shape, group, drawable.sets, livePaint(cssAnimated));
+  if (!attrs) return null;
+  if (el.children.length || cssAnimated.size) carryPathLength(group, drawable.sets, el.attrs['pathLength']);
+
+  const inner = group.children.map(serializeSVG).join('');
+  return openTag('g', attrs, false) + inner + '</g>';
+}
+
+/** Authors animate a line being drawn by declaring its length to be 1. */
+function carryPathLength(group: SVGNode, sets: OpSet[], pathLength: string | undefined): void {
+  if (!pathLength) return;
+  sets.forEach((set, i) => {
+    if (set.type === 'path') group.children[i].attributes['pathLength'] = pathLength;
+  });
+}
+
+/** Translates computed paint into drawing options, or null if nothing shows. */
+function paintOptions(style: Record<string, string>, extra: Options): Options | null {
   const fill = paint(style['fill'], style) ?? '#000'; // SVG initial fill is black
   const stroke = paint(style['stroke'], style) ?? 'none';
   const strokeWidth = length(usable(style['stroke-width']), 1);
@@ -367,25 +421,44 @@ function redraw(
   }
   const dash = dashPattern(style);
   if (dash) shapeOptions.strokeLineDash = dash;
+  return shapeOptions;
+}
 
-  // Keyframes are drawn one by one and must all wobble alike, also when the
-  // caller asked for a different look on every run.
-  if (animations.geometry.length && !shapeOptions.seed) shapeOptions.seed = MLCRoughGenerator.newSeed();
+/**
+ * The attributes of the replacement group, with the drawn paths set up to
+ * inherit what is animated — or null if one of them cannot.
+ */
+function groupAttrs(
+  doc: Document, shape: Placed, group: SVGNode, sets: OpSet[], ownLive: string[],
+): Record<string, string> | null {
+  const { el, style, stack } = shape;
+  const live = [...ownLive, ...inheritedLive(doc, shape)];
+  if (!releasePaint(group, sets, live)) return null;
 
-  const drawable = draw(rc.generator, el.tag, el.attrs, shapeOptions);
-  if (!drawable?.sets.length) return null;
-  const group = rc.draw(drawable);
+  const attrs = wrapperAttrs(el, style);
+  // An opacity animated further up must not be pinned down here.
+  for (const prop of live) delete attrs[prop];
+  for (const prop of ownLive) if (style[prop]) attrs[prop] = style[prop];
 
-  carryMarkers(group, el);
-  const carried = attachAnimations(
-    animations, el, group, drawable.sets,
-    (attrs) => draw(rc.generator, el.tag, attrs, shapeOptions),
-    (set) => rc.opsToPath(set, drawable.options.fixedDecimalPlaceDigits),
-  );
-  if (!carried) return null;
+  const motion = motionAttrs(stack, style, doc.rules);
+  if (Object.keys(motion).length) shieldSketch(group, sets);
+  return { ...attrs, ...motion };
+}
 
-  const inner = group.children.map(serializeSVG).join('');
-  return openTag('g', wrapperAttrs(el, style), false) + inner + '</g>';
+/** The animated paint from above that reaches an element, not set anew by it. */
+function inheritedLive(doc: Document, { el, stack, live }: Placed): string[] {
+  if (!live.length) return [];
+  const own = computeStyle(el, stack, doc.rules, {});
+  // A line has no inside, whatever fill it inherits.
+  return live.filter((prop) => own[prop] === undefined && !(el.tag === 'line' && prop.startsWith('fill')));
+}
+
+/** The animated paint that the children of a container inherit. */
+function liveBelow(doc: Document, container: Placed): string[] {
+  const { el, style } = container;
+  const smil = paintAnimatedBy(el, doc.remoteAnimations.get(el.attrs['id']) ?? []);
+  const css = animatedProps(style, doc.keyframes);
+  return [...new Set([...inheritedLive(doc, container), ...livePaint([...smil, ...css])])];
 }
 
 /** What the replacement group takes over from the element it stands in for. */

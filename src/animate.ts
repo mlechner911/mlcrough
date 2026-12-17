@@ -126,6 +126,13 @@ export function planAnimations(el: XmlElement, remote: XmlElement[]): AnimationP
   return plan;
 }
 
+/** The attributes of a container that SMIL animates, for its children to inherit. */
+export function paintAnimatedBy(el: XmlElement, remote: XmlElement[]): string[] {
+  const inside = el.children.filter((c): c is XmlElement => c.type === 'element' && ANIMATIONS.has(c.tag));
+  return [...inside.filter((a) => hrefOf(a) === undefined), ...remote]
+    .flatMap((a) => a.attrs['attributeName'] ?? []);
+}
+
 /** Turns a parsed element into a node of the drawing, with attributes replaced. */
 function toNode(el: XmlElement, attrs: Attrs = el.attrs): SVGNode {
   const attributes: Attrs = {};

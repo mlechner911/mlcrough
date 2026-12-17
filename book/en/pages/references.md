@@ -4,7 +4,7 @@
 
 | Part | Where | Version |
 | :--- | :--- | :--- |
-| Library and CLI | [`mlcrough`](https://www.npmjs.com/package/mlcrough) on npm | 5.4.0 |
+| Library and CLI | [`mlcrough`](https://www.npmjs.com/package/mlcrough) on npm | 5.4.1 |
 
 Without a bundler it works too, over a CDN:
 
@@ -19,7 +19,7 @@ Without a bundler it works too, over a CDN:
 [github.com/mlechner911/mlcrough](https://github.com/mlechner911/mlcrough)
 
 - `src/roughen.ts` — the transform from chapter 3
-- `src/animate.ts` — carries animations over to the sketch
+- `src/animate.ts`, `src/css-motion.ts` — carries animations over to the sketch
 - `src/css.ts` — the cascade resolution, without which the colours could not be found
 - `src/xml.ts` — the reader that gives back everything untouched, byte for byte
 - `src/fillers/` — the eleven fill styles of chapter 4
