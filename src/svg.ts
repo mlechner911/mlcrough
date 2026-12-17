@@ -1,6 +1,6 @@
-import { Config, Options, OpSet, ResolvedOptions, Drawable, SVGRenderer, SVGNode } from './core';
+import type { Config, Options, OpSet, ResolvedOptions, Drawable, SVGRenderer, SVGNode } from './core';
 import { MLCRoughGenerator } from './generator';
-import { Point } from './geometry';
+import type { Point } from './geometry';
 
 /**
  * High-level class for rendering Drawables to SVG nodes or strings.

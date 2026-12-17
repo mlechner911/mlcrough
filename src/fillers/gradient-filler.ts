@@ -1,6 +1,6 @@
-import { PatternFiller, RenderHelper } from './filler-interface';
-import { ResolvedOptions, OpSet, Op } from '../core';
-import { Point } from '../geometry';
+import type { PatternFiller, RenderHelper } from './filler-interface';
+import type { ResolvedOptions, OpSet, Op } from '../core';
+import type { Point } from '../geometry';
 import { polygonHachureLines } from './scan-line-hachure';
 
 /**

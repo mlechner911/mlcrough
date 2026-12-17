@@ -16,8 +16,8 @@
 // Whatever does not fit is reported as not portable, and the caller leaves the
 // shape as it was: a clean shape that moves beats a sketched one that does not.
 
-import { Drawable, OpSet, OpSetType, SVGNode } from './core';
-import { XmlElement, XmlNode } from './xml';
+import type { Drawable, OpSet, OpSetType, SVGNode } from './core';
+import type { XmlElement, XmlNode } from './xml';
 
 type Attrs = Record<string, string>;
 

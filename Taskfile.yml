@@ -72,7 +72,7 @@ tasks:
       - npx tsx bin/render-prodweb-asset.ts
 
   lint:
-    desc: Run ESLint
+    desc: Run the Biome linter
     cmds:
       - npm run lint
 

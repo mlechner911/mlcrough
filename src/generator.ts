@@ -1,14 +1,14 @@
-import { Config, Options, Drawable, OpSet, Op, ResolvedOptions, PathInfo, MLCRoughShape } from './core.js';
-import { Point } from './geometry.js';
+import type { Config, Options, Drawable, OpSet, Op, ResolvedOptions, PathInfo, MLCRoughShape } from './core.js';
+import type { Point } from './geometry.js';
 import { MLCRoughRenderer, normalizePath } from './renderer.js';
 import { randomSeed } from './math.js';
 import * as poc_module from 'points-on-curve';
 import * as poc_bezier_module from 'points-on-curve/lib/curve-to-bezier.js';
 import { pointsOnPath } from './path-data.js';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// biome-ignore lint/suspicious/noExplicitAny: read as a named or a default export, whichever the bundler provides
 const poc: any = poc_module;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// biome-ignore lint/suspicious/noExplicitAny: read as a named or a default export, whichever the bundler provides
 const poc_bezier: any = poc_bezier_module;
 
 const curveToBezier = poc_bezier.curveToBezier || poc_bezier.default?.curveToBezier || poc_bezier.default;

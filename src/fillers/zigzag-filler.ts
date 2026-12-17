@@ -1,7 +1,7 @@
 import { HachureFiller } from './hachure-filler';
 import { polygonHachureLines } from './scan-line-hachure';
-import { ResolvedOptions, OpSet } from '../core';
-import { Point, Line, lineLength } from '../geometry';
+import type { ResolvedOptions, OpSet } from '../core';
+import { type Point, type Line, lineLength } from '../geometry';
 
 /**
  * A filler that produces a zigzag pattern.

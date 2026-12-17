@@ -1,8 +1,8 @@
 /**
  * Represents a point in 2D space.
  */
-import { Point } from './geometry';
-import { Random } from './math';
+import type { Point } from './geometry';
+import type { Random } from './math';
 
 export const SVGNS = 'http://www.w3.org/2000/svg';
 

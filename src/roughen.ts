@@ -14,13 +14,13 @@
 // Only a transform on the shape element itself has to be carried over, and it
 // moves to the wrapping group. The same goes for animations — see animate.ts.
 
-import { Drawable, Options, SVGNode } from './core';
-import { Point } from './geometry';
+import type { Drawable, Options, SVGNode } from './core';
+import type { Point } from './geometry';
 import { MLCRoughGenerator } from './generator';
 import { attachAnimations, collectRemoteAnimations, planAnimations } from './animate';
 import { MLCRoughSVG, StringRenderer, serializeSVG } from './svg';
-import { CssRule, StyledElement, cascade, parseInlineStyle, parseStylesheet } from './css';
-import { XmlElement, XmlNode, openTag, parseXml, serializeXml } from './xml';
+import { type CssRule, type StyledElement, cascade, parseInlineStyle, parseStylesheet } from './css';
+import { type XmlElement, type XmlNode, openTag, parseXml, serializeXml } from './xml';
 
 /** The shape elements roughen() knows how to redraw. */
 const SHAPES = new Set(['rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'path']);
@@ -373,7 +373,7 @@ function redraw(
   if (animations.geometry.length && !shapeOptions.seed) shapeOptions.seed = MLCRoughGenerator.newSeed();
 
   const drawable = draw(rc.generator, el.tag, el.attrs, shapeOptions);
-  if (!drawable || !drawable.sets.length) return null;
+  if (!drawable?.sets.length) return null;
   const group = rc.draw(drawable);
 
   carryMarkers(group, el);
@@ -453,7 +453,7 @@ function draw(gen: MLCRoughGenerator, tag: string, a: Record<string, string>, op
     }
     case 'path': {
       const d = a['d'];
-      if (!d || !d.trim()) return null;
+      if (!d?.trim()) return null;
       return gen.path(d, options);
     }
     default:

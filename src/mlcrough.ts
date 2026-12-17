@@ -1,7 +1,7 @@
-import { Config, SVGNode } from './core';
+import type { Config, SVGNode } from './core';
 import { MLCRoughGenerator } from './generator';
 import { MLCRoughSVG, StringRenderer, serializeSVG } from './svg';
-import { RoughenOptions, roughen } from './roughen';
+import { type RoughenOptions, roughen } from './roughen';
 
 /**
  * Main entry point for MLCRough.
@@ -49,5 +49,10 @@ export default {
   },
 };
 
-export type { RoughenOptions, ShapeInfo } from './roughen';
+export type {
+  Config, Drawable, FillStyle, MLCRoughShape, Op, OpSet, OpSetType, OpType, Options, PathInfo,
+  ResolvedOptions, SVGNode, SVGRenderer,
+} from './core';
+export type { Point } from './geometry';
+export type { RoughenOptions, ShapeInfo, TextBackground } from './roughen';
 export { roughen } from './roughen';

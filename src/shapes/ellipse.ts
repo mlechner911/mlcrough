@@ -1,5 +1,5 @@
-import { Point } from '../geometry.js';
-import { GeometricContext, offsetOpt } from '../renderer-core.js';
+import type { Point } from '../geometry.js';
+import { type GeometricContext, offsetOpt } from '../renderer-core.js';
 
 /**
  * Computes points for an ellipse.

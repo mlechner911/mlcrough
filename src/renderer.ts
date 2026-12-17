@@ -1,9 +1,9 @@
-import { ResolvedOptions, Op, OpSet } from './core.js';
-import { Point } from './geometry.js';
+import type { ResolvedOptions, Op, OpSet } from './core.js';
+import type { Point } from './geometry.js';
 import { getFiller } from './fillers/filler.js';
-import { RenderHelper } from './fillers/filler-interface.js';
-import { parsePath, absolutize, normalize, Segment } from './path-data.js';
-import { GeometricContext, createGeometricContext, offset, offsetOpt } from './renderer-core.js';
+import type { RenderHelper } from './fillers/filler-interface.js';
+import { parsePath, absolutize, normalize, type Segment } from './path-data.js';
+import { type GeometricContext, createGeometricContext, offset, offsetOpt } from './renderer-core.js';
 import { doubleLine } from './shapes/line.js';
 import { curve, curveWithOffset, bezierTo } from './shapes/curve.js';
 import { computeEllipsePoints } from './shapes/ellipse.js';

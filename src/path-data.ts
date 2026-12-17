@@ -458,7 +458,7 @@ function arcToCubicCurves(
 
 import * as poc_module from 'points-on-curve';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// biome-ignore lint/suspicious/noExplicitAny: read as a named or a default export, whichever the bundler provides
 const poc: any = poc_module;
 const pointsOnBezierCurves = poc.pointsOnBezierCurves || poc.default?.pointsOnBezierCurves;
 const simplify = poc.simplify || poc.default?.simplify;

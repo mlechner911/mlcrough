@@ -1,5 +1,5 @@
-import { Op } from '../core.js';
-import { GeometricContext, offsetOpt } from '../renderer-core.js';
+import type { Op } from '../core.js';
+import { type GeometricContext, offsetOpt } from '../renderer-core.js';
 
 /**
  * Generates operations for a line between two points.

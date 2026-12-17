@@ -1,4 +1,6 @@
 import * as esbuild from 'esbuild';
+import { rolldown } from 'rolldown';
+import { dts } from 'rolldown-plugin-dts';
 import { readFileSync } from 'node:fs';
 
 // VERSION is the single source; `task version:sync` carries it into package.json.
@@ -34,6 +36,21 @@ const targets = [
   },
 ];
 
+/**
+ * Bundles the public typings into one file. Oxc can write them without a type
+ * checker because tsconfig.json sets `isolatedDeclarations`, so this does not
+ * depend on a particular TypeScript version. Only what src/mlcrough.ts exports
+ * is exported here.
+ */
+async function buildTypes() {
+  const bundle = await rolldown({
+    input: 'src/mlcrough.ts',
+    plugins: [dts({ generator: 'oxc', dtsOnly: true })],
+  });
+  await bundle.write({ dir: 'dist', format: 'esm' });
+  await bundle.close();
+}
+
 async function build() {
   const watch = process.argv.includes('--watch');
   const contexts = await Promise.all(targets.map((target) => esbuild.context(target)));
@@ -48,7 +65,11 @@ async function build() {
     await context.rebuild();
     await context.dispose();
   }
-  console.log('Build complete: dist/mlcrough.js, dist/cli.js');
+  await buildTypes();
+  console.log('Build complete: dist/mlcrough.js, dist/mlcrough.d.ts, dist/cli.js');
 }
 
-build().catch(() => process.exit(1));
+build().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

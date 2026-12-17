@@ -1,6 +1,6 @@
-import { Op } from '../core.js';
-import { Point } from '../geometry.js';
-import { GeometricContext, offsetOpt } from '../renderer-core.js';
+import type { Op } from '../core.js';
+import type { Point } from '../geometry.js';
+import { type GeometricContext, offsetOpt } from '../renderer-core.js';
 import { curve } from './curve.js';
 
 /**

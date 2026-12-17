@@ -8,8 +8,8 @@
 // makes mlcrough usable from a Makefile, a CI job or a documentation build
 // without anyone writing a line of JavaScript.
 
-import { FillStyle } from './core';
-import { RoughenOptions, roughen } from './roughen';
+import type { FillStyle } from './core';
+import { type RoughenOptions, roughen } from './roughen';
 
 // Stamped by build.js from the VERSION file. Run from source there is no stamp,
 // and `dev` says so rather than claiming a release number.

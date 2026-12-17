@@ -1,4 +1,4 @@
-import { ResolvedOptions } from './core.js';
+import type { ResolvedOptions } from './core.js';
 import { Random } from './math.js';
 
 /**
