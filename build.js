@@ -1,7 +1,8 @@
 import * as esbuild from 'esbuild';
 import { readFileSync } from 'node:fs';
 
-const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+// VERSION is the single source; `task version:sync` carries it into package.json.
+const version = readFileSync(new URL('./VERSION', import.meta.url), 'utf8').trim();
 
 const baseConfig = {
   bundle: true,
@@ -29,7 +30,7 @@ const targets = [
     target: 'node18',
     outfile: 'dist/cli.js',
     banner: { js: '#!/usr/bin/env node' },
-    define: { __MLCROUGH_VERSION__: JSON.stringify(pkg.version) },
+    define: { __MLCROUGH_VERSION__: JSON.stringify(version) },
   },
 ];
 

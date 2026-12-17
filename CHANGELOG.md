@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.4.0] — 2026-12-17
+
+### Added
+
+- `roughen()` keeps SMIL animations that sit inside a shape; animated geometry
+  such as `points`, `d` or `cx` is redrawn at every keyframe.
+
+### Fixed
+
+- Animations inside a redrawn shape were silently dropped.
+
+### Changed
+
+- A shape whose animation cannot be carried over is now left unsketched.
+- The version now lives in the `VERSION` file; the CLI is stamped from it.
+- `USAGE.md` moved to `docs/USAGE.md`.
+- Development dependencies updated, closing all known advisories; building now
+  needs Node 24.
+
 ## [5.3.1] — 2026-09-09
 
 ### Fixed

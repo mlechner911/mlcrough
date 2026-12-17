@@ -12,10 +12,12 @@
 // same position in the tree as the element it stands in for, so every group
 // transform above it still applies and no coordinate has to be re-projected.
 // Only a transform on the shape element itself has to be carried over, and it
-// moves to the wrapping group.
+// moves to the wrapping group. The same goes for animations — see animate.ts.
 
-import { Options, SVGNode } from './core';
+import { Drawable, Options, SVGNode } from './core';
 import { Point } from './geometry';
+import { MLCRoughGenerator } from './generator';
+import { attachAnimations, collectRemoteAnimations, planAnimations } from './animate';
 import { MLCRoughSVG, StringRenderer, serializeSVG } from './svg';
 import { CssRule, StyledElement, cascade, parseInlineStyle, parseStylesheet } from './css';
 import { XmlElement, XmlNode, openTag, parseXml, serializeXml } from './xml';
@@ -185,6 +187,7 @@ export function roughen(svg: string, options?: RoughenOptions): string {
 
   const tree = parseXml(svg);
   const rules = collectStyles(tree);
+  const remoteAnimations = collectRemoteAnimations(tree);
   const rc = new MLCRoughSVG<SVGNode>(new StringRenderer(), { options: drawOptions });
 
   let index = 0;
@@ -213,7 +216,7 @@ export function roughen(svg: string, options?: RoughenOptions): string {
         const shape: ShapeInfo = { tag: node.tag, attrs: node.attrs, style, index };
         const extra = onShape ? onShape(shape) : undefined;
         if (extra === false) continue;
-        const replacement = redraw(rc, node, style, { ...(extra || {}), seed: seedFor(baseSeed, index) });
+        const replacement = redraw(rc, node, style, { ...(extra || {}), seed: seedFor(baseSeed, index) }, remoteAnimations.get(node.attrs['id']) ?? []);
         if (replacement) {
           nodes[i] = { type: 'raw', text: replacement };
           index++;
@@ -325,16 +328,20 @@ function computeStyle(
  * Redraws one shape element, or returns null to leave it alone.
  *
  * Returns null for anything that would not be visible anyway (hidden, zero
- * sized, no paint at all) and for geometry this cannot express in absolute
- * user units, such as a width given in percent.
+ * sized, no paint at all), for geometry this cannot express in absolute user
+ * units, such as a width given in percent, and for an animation that cannot be
+ * carried over.
  */
 function redraw(
   rc: MLCRoughSVG<SVGNode>,
   el: XmlElement,
   style: Record<string, string>,
   extra: Options,
+  remoteAnimations: XmlElement[],
 ): string | null {
   if (style['display'] === 'none' || style['visibility'] === 'hidden') return null;
+  const animations = planAnimations(el, remoteAnimations);
+  if (!animations) return null;
 
   const fill = paint(style['fill'], style) ?? '#000'; // SVG initial fill is black
   const stroke = paint(style['stroke'], style) ?? 'none';
@@ -358,17 +365,31 @@ function redraw(
     // A gradient or pattern reference can only be painted as one solid area.
     if (fill.startsWith('url(')) shapeOptions.fillStyle = 'solid';
   }
-  const dash = usable(style['stroke-dasharray']);
-  if (dash && dash !== 'none') {
-    const pattern = dash.split(/[\s,]+/).map(parseFloat).filter((n) => Number.isFinite(n));
-    if (pattern.length && pattern.some((n) => n > 0)) shapeOptions.strokeLineDash = pattern;
-  }
+  const dash = dashPattern(style);
+  if (dash) shapeOptions.strokeLineDash = dash;
 
-  const group = draw(rc, el, shapeOptions);
-  if (!group || !group.children.length) return null;
+  // Keyframes are drawn one by one and must all wobble alike, also when the
+  // caller asked for a different look on every run.
+  if (animations.geometry.length && !shapeOptions.seed) shapeOptions.seed = MLCRoughGenerator.newSeed();
+
+  const drawable = draw(rc.generator, el.tag, el.attrs, shapeOptions);
+  if (!drawable || !drawable.sets.length) return null;
+  const group = rc.draw(drawable);
 
   carryMarkers(group, el);
+  const carried = attachAnimations(
+    animations, el, group, drawable.sets,
+    (attrs) => draw(rc.generator, el.tag, attrs, shapeOptions),
+    (set) => rc.opsToPath(set, drawable.options.fixedDecimalPlaceDigits),
+  );
+  if (!carried) return null;
 
+  const inner = group.children.map(serializeSVG).join('');
+  return openTag('g', wrapperAttrs(el, style), false) + inner + '</g>';
+}
+
+/** What the replacement group takes over from the element it stands in for. */
+function wrapperAttrs(el: XmlElement, style: Record<string, string>): Record<string, string> {
   const wrapper: Record<string, string> = {};
   if (el.attrs['id']) wrapper['id'] = el.attrs['id'];
   if (el.attrs['transform']) wrapper['transform'] = el.attrs['transform'];
@@ -378,15 +399,20 @@ function redraw(
   }
   if (el.attrs['clip-path']) wrapper['clip-path'] = el.attrs['clip-path'];
   if (el.attrs['filter']) wrapper['filter'] = el.attrs['filter'];
+  return wrapper;
+}
 
-  const inner = group.children.map(serializeSVG).join('');
-  return openTag('g', wrapper, false) + inner + '</g>';
+/** The computed dash pattern, or undefined for a continuous line. */
+function dashPattern(style: Record<string, string>): number[] | undefined {
+  const dash = usable(style['stroke-dasharray']);
+  if (!dash || dash === 'none') return undefined;
+  const pattern = dash.split(/[\s,]+/).map(parseFloat).filter((n) => Number.isFinite(n));
+  return pattern.some((n) => n > 0) ? pattern : undefined;
 }
 
 /** Dispatches to the generator method matching the element's geometry. */
-function draw(rc: MLCRoughSVG<SVGNode>, el: XmlElement, options: Options): SVGNode | null {
-  const a = el.attrs;
-  switch (el.tag) {
+function draw(gen: MLCRoughGenerator, tag: string, a: Record<string, string>, options: Options): Drawable | null {
+  switch (tag) {
     case 'rect': {
       const x = length(a['x'], 0), y = length(a['y'], 0);
       const w = length(a['width'], NaN), h = length(a['height'], NaN);
@@ -394,41 +420,41 @@ function draw(rc: MLCRoughSVG<SVGNode>, el: XmlElement, options: Options): SVGNo
       const rxRaw = length(a['rx'], NaN), ryRaw = length(a['ry'], NaN);
       const rx = Number.isFinite(rxRaw) ? rxRaw : (Number.isFinite(ryRaw) ? ryRaw : 0);
       const ry = Number.isFinite(ryRaw) ? ryRaw : rx;
-      if (rx > 0 || ry > 0) return rc.path(roundedRectPath(x, y, w, h, rx, ry), options);
-      return rc.rectangle(x, y, w, h, options);
+      if (rx > 0 || ry > 0) return gen.path(roundedRectPath(x, y, w, h, rx, ry), options);
+      return gen.rectangle(x, y, w, h, options);
     }
     case 'circle': {
       const cx = length(a['cx'], 0), cy = length(a['cy'], 0), r = length(a['r'], NaN);
       if (!(r > 0) || !Number.isFinite(cx) || !Number.isFinite(cy)) return null;
-      return rc.circle(cx, cy, r * 2, options);
+      return gen.circle(cx, cy, r * 2, options);
     }
     case 'ellipse': {
       const cx = length(a['cx'], 0), cy = length(a['cy'], 0);
       const rx = length(a['rx'], NaN), ry = length(a['ry'], NaN);
       if (!(rx > 0) || !(ry > 0) || !Number.isFinite(cx) || !Number.isFinite(cy)) return null;
-      return rc.ellipse(cx, cy, rx * 2, ry * 2, options);
+      return gen.ellipse(cx, cy, rx * 2, ry * 2, options);
     }
     case 'line': {
       const x1 = length(a['x1'], 0), y1 = length(a['y1'], 0);
       const x2 = length(a['x2'], 0), y2 = length(a['y2'], 0);
       if (![x1, y1, x2, y2].every(Number.isFinite)) return null;
       if (x1 === x2 && y1 === y2) return null;
-      return rc.line(x1, y1, x2, y2, { ...options, fill: undefined });
+      return gen.line(x1, y1, x2, y2, { ...options, fill: undefined });
     }
     case 'polyline': {
       const points = parsePoints(a['points']);
       if (points.length < 2) return null;
-      return rc.linearPath(points, options);
+      return gen.linearPath(points, options);
     }
     case 'polygon': {
       const points = parsePoints(a['points']);
       if (points.length < 3) return null;
-      return rc.polygon(points, options);
+      return gen.polygon(points, options);
     }
     case 'path': {
       const d = a['d'];
       if (!d || !d.trim()) return null;
-      return rc.path(d, options);
+      return gen.path(d, options);
     }
     default:
       return null;

@@ -181,6 +181,26 @@ because a sketched arrowhead is redrawn at every position that references it,
 and a roughened clip path stops clipping cleanly. Pass `includeDefs: true` if
 that is what you want.
 
+### Animated documents
+
+SMIL animations survive. One that sits on a group keeps working as it is; one
+inside a shape moves to wherever it takes effect after redrawing:
+
+| Animated | What happens |
+| :--- | :--- |
+| `transform`, `opacity`, `visibility`, `animateMotion` | Moves to the group that replaces the shape. |
+| `fill`, `stroke`, `stroke-width`, `stroke-dashoffset`, … | Moves to the drawn paths carrying that paint. |
+| `points`, `d`, `cx`, `width`, … | The shape is redrawn at every keyframe and the result animated. |
+
+If an animation cannot be carried over, the shape is left unsketched rather
+than standing still. That happens with relative values (`by`), with several
+coordinates animated at different rhythms, and where a hachure fill needs a
+different number of lines from one keyframe to the next — `fillStyle: 'solid'`
+avoids the last one.
+
+CSS animations work on groups, but not on the shapes themselves: the
+replacement does not carry the shape's `class`.
+
 ### Colours usually live in a stylesheet
 
 Generated SVG rarely puts paint on the element. Mermaid, for instance, emits

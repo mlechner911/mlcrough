@@ -11,7 +11,10 @@
 import { FillStyle } from './core';
 import { RoughenOptions, roughen } from './roughen';
 
-declare const __MLCROUGH_VERSION__: string;
+// Stamped by build.js from the VERSION file. Run from source there is no stamp,
+// and `dev` says so rather than claiming a release number.
+declare const __MLCROUGH_VERSION__: string | undefined;
+const VERSION = typeof __MLCROUGH_VERSION__ === 'string' ? __MLCROUGH_VERSION__ : 'dev';
 
 const USAGE = `mlcrough — redraw an SVG in a hand-drawn style
 
@@ -99,7 +102,7 @@ export async function main(argv: string[]): Promise<void> {
         process.stdout.write(USAGE);
         return;
       case '-v': case '--version':
-        process.stdout.write(`${__MLCROUGH_VERSION__}\n`);
+        process.stdout.write(`${VERSION}\n`);
         return;
       case '-o': case '--out': output = value() ?? fail('-o needs a file name'); break;
       case '-r': case '--roughness': options.roughness = number(arg, value()); break;
