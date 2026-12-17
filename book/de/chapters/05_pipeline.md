@@ -67,7 +67,7 @@ denn dessen Thema steckt im Dokument.
 
 ## Grenzen
 
-Drei Dinge kann `roughen()` heute nicht, und es ist besser, sie zu kennen, als
+Vier Dinge kann `roughen()` heute nicht, und es ist besser, sie zu kennen, als
 sie zu entdecken:
 
 - **`<use>` wird übersprungen.** Wer ein Element referenziert statt es
@@ -77,5 +77,8 @@ sie zu entdecken:
 - **Relative Maße werden übergangen.** Eine Form mit `width="50%"` bleibt, wie
   sie ist: Es gibt an dieser Stelle keinen Viewport, gegen den sich das auflösen
   ließe.
+- **CSS-Animationen auf einer Form gehen verloren.** Der Ersatz übernimmt die
+  `class` der Form nicht. Auf einer umgebenden Gruppe funktionieren sie, SMIL
+  funktioniert überall.
 - **Externe Stylesheets werden nicht geladen.** Aufgelöst wird, was im Dokument
   steht.

@@ -111,6 +111,20 @@ not have. There the box is estimated from the font size and the number of
 characters, at 0.55 em average advance width. That carries for an ordinary
 proportional face and sits visibly wrong for a condensed or monospaced one.
 
+## Animated documents
+
+Since 5.4.0, SMIL animations survive. On a group they keep running as they are.
+Inside a shape they move along: `transform` and `opacity` to the group that
+replaces it, `fill` and `stroke` to the drawn lines carrying that paint. Where
+the geometry itself moves — `points`, `d`, `cx` — the shape is redrawn at every
+keyframe. The same seed draws the same wobble each time, so the browser can
+interpolate between the sketches.
+
+What cannot be carried over stays unsketched rather than standing still.
+Relative values (`by`) are one case, a hachure that needs a different number of
+lines from one keyframe to the next is another; `fillStyle: 'solid'` avoids the
+latter.
+
 ## Reproducibility
 
 Unlike the drawing functions of chapter 2, `roughen()` has **a fixed seed by

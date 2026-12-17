@@ -119,6 +119,21 @@ Schriftgröße und Zeichenzahl bei 0,55 em mittlerer Vorschubbreite. Das trägt
 für eine gewöhnliche Proportionalschrift und sitzt bei einer schmalen oder
 dicktengleichen Schrift sichtbar daneben.
 
+## Animierte Dokumente
+
+Seit 5.4.0 bleiben SMIL-Animationen erhalten. Auf einer Gruppe laufen sie
+unverändert weiter. Innerhalb einer Form ziehen sie mit um: `transform` und
+`opacity` auf die Gruppe, die sie ersetzt, `fill` und `stroke` auf die
+gezeichneten Linien, die diese Farbe tragen. Bewegt sich die Geometrie selbst —
+`points`, `d`, `cx` —, wird die Form an jedem Keyframe neu gezeichnet. Derselbe
+Seed wackelt jedes Mal gleich, deshalb kann der Browser zwischen den Skizzen
+überblenden.
+
+Was sich nicht übertragen lässt, bleibt unskizziert, statt stillzustehen.
+Relative Werte (`by`) sind so ein Fall, eine Schraffur, die von einem Keyframe
+zum nächsten eine andere Zahl von Linien braucht, ein anderer; Letzteren
+vermeidet `fillStyle: 'solid'`.
+
 ## Reproduzierbarkeit
 
 `roughen()` hat, anders als die Zeichenfunktionen aus Kapitel 2, einen **festen
