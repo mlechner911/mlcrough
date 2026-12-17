@@ -4,7 +4,7 @@
 [![license](https://img.shields.io/npm/l/mlcrough.svg)](LICENSE)
 [![types](https://img.shields.io/npm/types/mlcrough.svg)](dist/mlcrough.d.ts)
 
-MLCRough is a small (~16KB gzipped) graphics library that lets you draw in a **hand-drawn**, **sketchy** style.
+MLCRough is a small (under 20 KB gzipped) graphics library that lets you draw in a **hand-drawn**, **sketchy** style.
 
 Anything that emits SVG can be put in front of it. On the left what the tool
 produced, on the right the same document after `roughen()` — same shapes, same
