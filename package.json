@@ -13,7 +13,7 @@
   },
   "files": [
     "dist",
-    "USAGE.md"
+    "docs/USAGE.md"
   ],
   "scripts": {
     "dev": "vite",

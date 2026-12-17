@@ -64,7 +64,7 @@ You can use **mlcrough** directly in the browser via [unpkg](https://unpkg.com/m
 
 MLCRough generates abstract SVG nodes that can be easily serialized to a string.
 
-See the [Usage Guide](USAGE.md) for detailed instructions and styling options.
+See the [Usage Guide](docs/USAGE.md) for detailed instructions and styling options.
 
 ```js
 import mlcrough from 'mlcrough';
@@ -112,7 +112,7 @@ Two worked examples are in `examples/`:
 | `roughen-mermaid.ts` | Unedited Mermaid CLI output, redrawn — including the styles Mermaid keeps in its embedded stylesheet. |
 | `roughen-timegraph.ts` | A live pipeline: [`ml-time-graph`](https://www.npmjs.com/package/ml-time-graph) renders a chart in the same process, `roughen()` sketches it, and `onShape` keeps the axes straight while the data curve wavers. |
 
-See the [Usage Guide](USAGE.md#redrawing-an-existing-svg) for options,
+See the [Usage Guide](docs/USAGE.md#redrawing-an-existing-svg) for options,
 the `onShape` hook and the CLI flags.
 
 ### Advanced Examples
