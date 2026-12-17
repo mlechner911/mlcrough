@@ -69,10 +69,18 @@ function splitTopLevel(input: string, sep: string): string[] {
       if (ch === quote) quote = '';
       continue;
     }
-    if (ch === '"' || ch === '\'') { quote = ch; current += ch; continue; }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+      continue;
+    }
     if (ch === '(') depth++;
     else if (ch === ')') depth--;
-    if (ch === sep && depth === 0) { out.push(current); current = ''; continue; }
+    if (ch === sep && depth === 0) {
+      out.push(current);
+      current = '';
+      continue;
+    }
     current += ch;
   }
   out.push(current);
@@ -111,7 +119,8 @@ function parseCompound(text: string): Compound | null {
       let name = '';
       while (i < text.length && /[-\w\\]/.test(text[i])) name += text[i++];
       if (!name) return null;
-      if (ch === '#') compound.id = name; else compound.classes.push(name);
+      if (ch === '#') compound.id = name;
+      else compound.classes.push(name);
       continue;
     }
     if (ch === '[') {
@@ -126,12 +135,18 @@ function parseCompound(text: string): Compound | null {
         const op = inner[eq - 1];
         if (op && '~|^$*'.includes(op)) return null; // substring matchers
         const name = inner.slice(0, eq).trim();
-        const value = inner.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+        const value = inner
+          .slice(eq + 1)
+          .trim()
+          .replace(/^["']|["']$/g, '');
         compound.attrs.push({ name, value });
       }
       continue;
     }
-    if (ch === '*') { i++; continue; }
+    if (ch === '*') {
+      i++;
+      continue;
+    }
     if (/[-\w|\\]/.test(ch)) {
       let name = '';
       while (i < text.length && /[-\w|\\]/.test(text[i])) name += text[i++];
@@ -145,14 +160,20 @@ function parseCompound(text: string): Compound | null {
 
 /** Parses one complex selector into steps, or null if unsupported. */
 function parseSelector(selector: string): Step[] | null {
-  const normalized = selector.trim().replace(/\s*([>+~])\s*/g, ' $1 ').replace(/\s+/g, ' ');
+  const normalized = selector
+    .trim()
+    .replace(/\s*([>+~])\s*/g, ' $1 ')
+    .replace(/\s+/g, ' ');
   if (!normalized) return null;
   const parts = normalized.split(' ');
   const steps: Step[] = [];
   let combinator: ' ' | '>' = ' ';
   for (const part of parts) {
     if (part === '+' || part === '~') return null; // sibling combinators
-    if (part === '>') { combinator = '>'; continue; }
+    if (part === '>') {
+      combinator = '>';
+      continue;
+    }
     const compound = parseCompound(part);
     if (!compound) return null;
     steps.push({ combinator, compound });
@@ -162,7 +183,9 @@ function parseSelector(selector: string): Step[] | null {
 }
 
 function specificityOf(steps: Step[]): number {
-  let ids = 0, classes = 0, tags = 0;
+  let ids = 0,
+    classes = 0,
+    tags = 0;
   for (const { compound } of steps) {
     if (compound.id) ids++;
     classes += compound.classes.length + compound.attrs.length;
@@ -189,11 +212,20 @@ export function parseStylesheet(css: string, startOrder: number = 0): CssRule[] 
       // Skip the whole at-rule: either `@x …;` or `@x … { … }` with nesting.
       let j = i;
       while (j < source.length && source[j] !== '{' && source[j] !== ';') j++;
-      if (source[j] === ';' || j >= source.length) { i = j + 1; continue; }
+      if (source[j] === ';' || j >= source.length) {
+        i = j + 1;
+        continue;
+      }
       let depth = 0;
       while (j < source.length) {
         if (source[j] === '{') depth++;
-        else if (source[j] === '}') { depth--; if (depth === 0) { j++; break; } }
+        else if (source[j] === '}') {
+          depth--;
+          if (depth === 0) {
+            j++;
+            break;
+          }
+        }
         j++;
       }
       i = j;
@@ -260,7 +292,10 @@ export function matchesRule(rule: CssRule, stack: StyledElement[]): boolean {
     } else {
       let found = -1;
       for (let p = position - 1; p >= 0; p--) {
-        if (matchesCompound(previous, stack[p])) { found = p; break; }
+        if (matchesCompound(previous, stack[p])) {
+          found = p;
+          break;
+        }
       }
       if (found < 0) return false;
       position = found;

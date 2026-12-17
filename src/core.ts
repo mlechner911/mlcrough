@@ -17,7 +17,18 @@ export interface Config {
 /**
  * Supported fill styles for shapes.
  */
-export type FillStyle = 'hachure' | 'solid' | 'zigzag' | 'cross-hatch' | 'dots' | 'dashed' | 'zigzag-line' | 'multi-hachure' | 'gradient' | 'radial-gradient' | 'multi-dots';
+export type FillStyle =
+  | 'hachure'
+  | 'solid'
+  | 'zigzag'
+  | 'cross-hatch'
+  | 'dots'
+  | 'dashed'
+  | 'zigzag-line'
+  | 'multi-hachure'
+  | 'gradient'
+  | 'radial-gradient'
+  | 'multi-dots';
 
 /**
  * Supported geometric shapes.

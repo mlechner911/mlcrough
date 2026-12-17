@@ -30,6 +30,4 @@ export class HachureFiller implements PatternFiller {
     }
     return ops;
   }
-
-
 }

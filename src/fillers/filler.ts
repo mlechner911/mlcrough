@@ -24,17 +24,27 @@ import { MultiDotFiller } from './multi-dot-filler';
  */
 export function getFiller(o: ResolvedOptions, helper: RenderHelper): PatternFiller {
   switch (o.fillStyle) {
-    case 'zigzag': return new ZigZagFiller(helper);
-    case 'cross-hatch': return new HatchFiller(helper);
-    case 'dots': return new DotFiller(helper);
-    case 'multi-dots': return new MultiDotFiller(helper);
-    case 'dashed': return new DashedFiller(helper);
-    case 'zigzag-line': return new ZigZagLineFiller(helper);
-    case 'multi-hachure': return new MultiHachureFiller(helper);
-    case 'gradient': return new GradientFiller(helper);
-    case 'radial-gradient': return new RadialGradientFiller(helper);
+    case 'zigzag':
+      return new ZigZagFiller(helper);
+    case 'cross-hatch':
+      return new HatchFiller(helper);
+    case 'dots':
+      return new DotFiller(helper);
+    case 'multi-dots':
+      return new MultiDotFiller(helper);
+    case 'dashed':
+      return new DashedFiller(helper);
+    case 'zigzag-line':
+      return new ZigZagLineFiller(helper);
+    case 'multi-hachure':
+      return new MultiHachureFiller(helper);
+    case 'gradient':
+      return new GradientFiller(helper);
+    case 'radial-gradient':
+      return new RadialGradientFiller(helper);
     case 'solid':
     case 'hachure':
-    default: return new HachureFiller(helper);
+    default:
+      return new HachureFiller(helper);
   }
 }

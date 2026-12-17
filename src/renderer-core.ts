@@ -27,7 +27,7 @@ export function createGeometricContext(options: ResolvedOptions): GeometricConte
  * Helper to calculate an offset based on roughness.
  */
 export function offset(min: number, max: number, context: GeometricContext, roughnessGain = 1): number {
-  return context.options.roughness * roughnessGain * ((context.random() * (max - min)) + min);
+  return context.options.roughness * roughnessGain * (context.random() * (max - min) + min);
 }
 
 /**

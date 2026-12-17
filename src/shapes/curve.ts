@@ -13,11 +13,17 @@ export function curve(points: Point[], closePoint: Point | null, context: Geomet
     const b = [];
     const s = 1 - context.options.curveTightness;
     ops.push({ op: 'move', data: [points[1][0], points[1][1]] });
-    for (let i = 1; (i + 2) < len; i++) {
+    for (let i = 1; i + 2 < len; i++) {
       const cachedVertArray = points[i];
       b[0] = [cachedVertArray[0], cachedVertArray[1]];
-      b[1] = [cachedVertArray[0] + (s * points[i + 1][0] - s * points[i - 1][0]) / 6, cachedVertArray[1] + (s * points[i + 1][1] - s * points[i - 1][1]) / 6];
-      b[2] = [points[i + 1][0] + (s * points[i][0] - s * points[i + 2][0]) / 6, points[i + 1][1] + (s * points[i][1] - s * points[i + 2][1]) / 6];
+      b[1] = [
+        cachedVertArray[0] + (s * points[i + 1][0] - s * points[i - 1][0]) / 6,
+        cachedVertArray[1] + (s * points[i + 1][1] - s * points[i - 1][1]) / 6,
+      ];
+      b[2] = [
+        points[i + 1][0] + (s * points[i][0] - s * points[i + 2][0]) / 6,
+        points[i + 1][1] + (s * points[i][1] - s * points[i + 2][1]) / 6,
+      ];
       b[3] = [points[i + 1][0], points[i + 1][1]];
       ops.push({ op: 'bcurveTo', data: [b[1][0], b[1][1], b[2][0], b[2][1], b[3][0], b[3][1]] });
     }
@@ -29,11 +35,7 @@ export function curve(points: Point[], closePoint: Point | null, context: Geomet
     ops.push({ op: 'move', data: [points[1][0], points[1][1]] });
     ops.push({
       op: 'bcurveTo',
-      data: [
-        points[1][0], points[1][1],
-        points[2][0], points[2][1],
-        points[2][0], points[2][1],
-      ],
+      data: [points[1][0], points[1][1], points[2][0], points[2][1], points[2][0], points[2][1]],
     });
   } else if (len === 2) {
     ops.push(...line(points[0][0], points[0][1], points[1][0], points[1][1], context, true, true));
@@ -49,24 +51,12 @@ export function curveWithOffset(points: Point[], offset: number, context: Geomet
     return [];
   }
   const ps: Point[] = [];
-  ps.push([
-    points[0][0] + offsetOpt(offset, context),
-    points[0][1] + offsetOpt(offset, context),
-  ]);
-  ps.push([
-    points[0][0] + offsetOpt(offset, context),
-    points[0][1] + offsetOpt(offset, context),
-  ]);
+  ps.push([points[0][0] + offsetOpt(offset, context), points[0][1] + offsetOpt(offset, context)]);
+  ps.push([points[0][0] + offsetOpt(offset, context), points[0][1] + offsetOpt(offset, context)]);
   for (let i = 1; i < points.length; i++) {
-    ps.push([
-      points[i][0] + offsetOpt(offset, context),
-      points[i][1] + offsetOpt(offset, context),
-    ]);
-    if (i === (points.length - 1)) {
-      ps.push([
-        points[i][0] + offsetOpt(offset, context),
-        points[i][1] + offsetOpt(offset, context),
-      ]);
+    ps.push([points[i][0] + offsetOpt(offset, context), points[i][1] + offsetOpt(offset, context)]);
+    if (i === points.length - 1) {
+      ps.push([points[i][0] + offsetOpt(offset, context), points[i][1] + offsetOpt(offset, context)]);
     }
   }
   return curve(ps, null, context);
@@ -75,7 +65,16 @@ export function curveWithOffset(points: Point[], offset: number, context: Geomet
 /**
  * Generates operations for a Bezier curve to a point.
  */
-export function bezierTo(x1: number, y1: number, x2: number, y2: number, x: number, y: number, current: Point, context: GeometricContext): Op[] {
+export function bezierTo(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  x: number,
+  y: number,
+  current: Point,
+  context: GeometricContext,
+): Op[] {
   const ops: Op[] = [];
   const ros = [context.options.maxRandomnessOffset || 1, (context.options.maxRandomnessOffset || 1) + 0.3];
   let f: Point = [0, 0];
@@ -85,15 +84,24 @@ export function bezierTo(x1: number, y1: number, x2: number, y2: number, x: numb
     if (i === 0) {
       ops.push({ op: 'move', data: [current[0], current[1]] });
     } else {
-      ops.push({ op: 'move', data: [current[0] + (preserveVertices ? 0 : offsetOpt(ros[0], context)), current[1] + (preserveVertices ? 0 : offsetOpt(ros[0], context))] });
+      ops.push({
+        op: 'move',
+        data: [
+          current[0] + (preserveVertices ? 0 : offsetOpt(ros[0], context)),
+          current[1] + (preserveVertices ? 0 : offsetOpt(ros[0], context)),
+        ],
+      });
     }
     f = preserveVertices ? [x, y] : [x + offsetOpt(ros[i], context), y + offsetOpt(ros[i], context)];
     ops.push({
       op: 'bcurveTo',
       data: [
-        x1 + offsetOpt(ros[i], context), y1 + offsetOpt(ros[i], context),
-        x2 + offsetOpt(ros[i], context), y2 + offsetOpt(ros[i], context),
-        f[0], f[1],
+        x1 + offsetOpt(ros[i], context),
+        y1 + offsetOpt(ros[i], context),
+        x2 + offsetOpt(ros[i], context),
+        y2 + offsetOpt(ros[i], context),
+        f[0],
+        f[1],
       ],
     });
   }

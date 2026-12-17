@@ -55,16 +55,22 @@ function parseAttrs(open: string, from: number): Record<string, string> {
   while (i < open.length) {
     while (i < open.length && /\s/.test(open[i])) i++;
     if (i >= open.length || open[i] === '>' || open[i] === '/') break;
-    if (!NAME_START.test(open[i])) { i++; continue; }
+    if (!NAME_START.test(open[i])) {
+      i++;
+      continue;
+    }
     let name = '';
     while (i < open.length && isNameChar(open[i])) name += open[i++];
     while (i < open.length && /\s/.test(open[i])) i++;
-    if (open[i] !== '=') { attrs[name] = ''; continue; }
+    if (open[i] !== '=') {
+      attrs[name] = '';
+      continue;
+    }
     i++;
     while (i < open.length && /\s/.test(open[i])) i++;
     const quote = open[i];
     let value = '';
-    if (quote === '"' || quote === '\'') {
+    if (quote === '"' || quote === "'") {
       i++;
       while (i < open.length && open[i] !== quote) value += open[i++];
       i++;
@@ -94,13 +100,17 @@ export function parseXml(source: string): XmlNode[] {
   let i = 0;
   let text = '';
   while (i < source.length) {
-    if (source[i] !== '<') { text += source[i++]; continue; }
+    if (source[i] !== '<') {
+      text += source[i++];
+      continue;
+    }
 
     // <!-- comment -->, <![CDATA[…]]>, <!DOCTYPE …>, <?…?>
     if (source.startsWith('<!--', i)) {
       const end = source.indexOf('-->', i);
       const stop = end < 0 ? source.length : end + 3;
-      pushText(text); text = '';
+      pushText(text);
+      text = '';
       pushText(source.slice(i, stop));
       i = stop;
       continue;
@@ -108,7 +118,8 @@ export function parseXml(source: string): XmlNode[] {
     if (source.startsWith('<![CDATA[', i)) {
       const end = source.indexOf(']]>', i);
       const stop = end < 0 ? source.length : end + 3;
-      pushText(text); text = '';
+      pushText(text);
+      text = '';
       pushText(source.slice(i, stop));
       i = stop;
       continue;
@@ -116,7 +127,8 @@ export function parseXml(source: string): XmlNode[] {
     if (source.startsWith('<?', i)) {
       const end = source.indexOf('?>', i);
       const stop = end < 0 ? source.length : end + 2;
-      pushText(text); text = '';
+      pushText(text);
+      text = '';
       pushText(source.slice(i, stop));
       i = stop;
       continue;
@@ -128,10 +140,14 @@ export function parseXml(source: string): XmlNode[] {
       while (j < source.length) {
         if (source[j] === '[') depth++;
         else if (source[j] === ']') depth--;
-        else if (source[j] === '>' && depth <= 0) { j++; break; }
+        else if (source[j] === '>' && depth <= 0) {
+          j++;
+          break;
+        }
         j++;
       }
-      pushText(text); text = '';
+      pushText(text);
+      text = '';
       pushText(source.slice(i, j));
       i = j;
       continue;
@@ -140,10 +156,14 @@ export function parseXml(source: string): XmlNode[] {
     // </tag>
     if (source.startsWith('</', i)) {
       const end = source.indexOf('>', i);
-      if (end < 0) { text += source[i++]; continue; }
+      if (end < 0) {
+        text += source[i++];
+        continue;
+      }
       const raw = source.slice(i, end + 1);
       const tag = raw.slice(2, -1).trim();
-      pushText(text); text = '';
+      pushText(text);
+      text = '';
       const at = findOpen(stack, tag);
       if (at < 0) {
         pushText(raw); // stray closing tag — keep it as text
@@ -157,9 +177,15 @@ export function parseXml(source: string): XmlNode[] {
     }
 
     // <tag …> or <tag …/>
-    if (!NAME_START.test(source[i + 1] || '')) { text += source[i++]; continue; }
+    if (!NAME_START.test(source[i + 1] || '')) {
+      text += source[i++];
+      continue;
+    }
     const end = findTagEnd(source, i);
-    if (end < 0) { text += source[i++]; continue; }
+    if (end < 0) {
+      text += source[i++];
+      continue;
+    }
     const open = source.slice(i, end + 1);
     let nameEnd = i + 1;
     while (nameEnd < source.length && isNameChar(source[nameEnd])) nameEnd++;
@@ -173,7 +199,8 @@ export function parseXml(source: string): XmlNode[] {
       close: '',
       children: [],
     };
-    pushText(text); text = '';
+    pushText(text);
+    text = '';
     push(el);
     i = end + 1;
 
@@ -184,7 +211,10 @@ export function parseXml(source: string): XmlNode[] {
       const at = source.indexOf(closeTag, i);
       const contentEnd = at < 0 ? source.length : at;
       if (contentEnd > i) el.children.push({ type: 'raw', text: source.slice(i, contentEnd) });
-      if (at < 0) { i = source.length; continue; }
+      if (at < 0) {
+        i = source.length;
+        continue;
+      }
       const gt = source.indexOf('>', at);
       if (gt >= 0) {
         el.close = source.slice(at, gt + 1);
@@ -216,7 +246,7 @@ function findTagEnd(source: string, from: number): number {
     const ch = source[j];
     if (quote) {
       if (ch === quote) quote = '';
-    } else if (ch === '"' || ch === '\'') {
+    } else if (ch === '"' || ch === "'") {
       quote = ch;
     } else if (ch === '>') {
       return j;
@@ -229,7 +259,10 @@ function findTagEnd(source: string, from: number): number {
 export function serializeXml(nodes: XmlNode[]): string {
   let out = '';
   for (const node of nodes) {
-    if (node.type === 'raw') { out += node.text; continue; }
+    if (node.type === 'raw') {
+      out += node.text;
+      continue;
+    }
     out += node.open + serializeXml(node.children) + node.close;
   }
   return out;

@@ -19,18 +19,29 @@ type Style = Record<string, string>;
 
 /** Keyframe properties that work on the group as they did on the shape. */
 const GROUP_LEVEL = new Set([
-  'transform', 'transform-origin', 'translate', 'rotate', 'scale',
-  'offset-distance', 'offset-path', 'offset-rotate', 'offset-anchor',
-  'opacity', 'visibility', 'display', 'filter', 'clip-path',
+  'transform',
+  'transform-origin',
+  'translate',
+  'rotate',
+  'scale',
+  'offset-distance',
+  'offset-path',
+  'offset-rotate',
+  'offset-anchor',
+  'opacity',
+  'visibility',
+  'display',
+  'filter',
+  'clip-path',
   'animation-timing-function',
   'stroke-dashoffset', // inherited, and no drawn path sets it
 ]);
 
 /** Inherited paint, and the kind of drawn path that shows it. */
 const LIVE_PAINT: Record<string, OpSetType> = {
-  'fill': 'fillPath',
+  fill: 'fillPath',
   'fill-opacity': 'fillPath',
-  'stroke': 'path',
+  stroke: 'path',
   'stroke-width': 'path',
   'stroke-opacity': 'path',
   'stroke-dasharray': 'path',

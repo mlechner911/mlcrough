@@ -50,8 +50,19 @@ export default {
 };
 
 export type {
-  Config, Drawable, FillStyle, MLCRoughShape, Op, OpSet, OpSetType, OpType, Options, PathInfo,
-  ResolvedOptions, SVGNode, SVGRenderer,
+  Config,
+  Drawable,
+  FillStyle,
+  MLCRoughShape,
+  Op,
+  OpSet,
+  OpSetType,
+  OpType,
+  Options,
+  PathInfo,
+  ResolvedOptions,
+  SVGNode,
+  SVGRenderer,
 } from './core';
 export type { Point } from './geometry';
 export type { RoughenOptions, ShapeInfo, TextBackground } from './roughen';

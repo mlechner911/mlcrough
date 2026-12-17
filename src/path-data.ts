@@ -19,12 +19,16 @@ const COMMAND = 0;
 const NUMBER = 1;
 const EOD = 2;
 
+// biome-ignore format: a table, in pairs of absolute and relative
 const PARAMS: Record<string, number> = {
   A: 7, a: 7, C: 6, c: 6, H: 1, h: 1, L: 2, l: 2, M: 2, m: 2,
   Q: 4, q: 4, S: 4, s: 4, T: 2, t: 2, V: 1, v: 1, Z: 0, z: 0,
 };
 
-interface Token { type: number; text: string }
+interface Token {
+  type: number;
+  text: string;
+}
 
 function tokenize(d: string): Token[] {
   const tokens: Token[] = [];
@@ -74,7 +78,7 @@ export function parsePath(d: string): Segment[] {
       paramsCount = PARAMS[token.text];
       mode = token.text;
     }
-    if ((index + paramsCount) < tokens.length) {
+    if (index + paramsCount < tokens.length) {
       for (let i = index; i < index + paramsCount; i++) {
         const numberToken = tokens[i];
         if (isType(numberToken, NUMBER)) {
@@ -127,8 +131,10 @@ export function serialize(segments: Segment[]): string {
 // Translate relative commands to absolute commands.
 
 export function absolutize(segments: Segment[]): Segment[] {
-  let cx = 0, cy = 0;
-  let subx = 0, suby = 0;
+  let cx = 0,
+    cy = 0;
+  let subx = 0,
+    suby = 0;
   const out: Segment[] = [];
   for (const { key, data } of segments) {
     switch (key) {
@@ -159,7 +165,7 @@ export function absolutize(segments: Segment[]): Segment[] {
         cy = data[5];
         break;
       case 'c': {
-        const newdata = data.map((v, i) => (i % 2) ? (v + cy) : (v + cx));
+        const newdata = data.map((v, i) => (i % 2 ? v + cy : v + cx));
         out.push({ key: 'C', data: newdata });
         cx = newdata[4];
         cy = newdata[5];
@@ -171,7 +177,7 @@ export function absolutize(segments: Segment[]): Segment[] {
         cy = data[3];
         break;
       case 'q': {
-        const newdata = data.map((v, i) => (i % 2) ? (v + cy) : (v + cx));
+        const newdata = data.map((v, i) => (i % 2 ? v + cy : v + cx));
         out.push({ key: 'Q', data: newdata });
         cx = newdata[2];
         cy = newdata[3];
@@ -209,7 +215,7 @@ export function absolutize(segments: Segment[]): Segment[] {
         cy = data[3];
         break;
       case 's': {
-        const newdata = data.map((v, i) => (i % 2) ? (v + cy) : (v + cx));
+        const newdata = data.map((v, i) => (i % 2 ? v + cy : v + cx));
         out.push({ key: 'S', data: newdata });
         cx = newdata[2];
         cy = newdata[3];
@@ -244,9 +250,12 @@ export function absolutize(segments: Segment[]): Segment[] {
 export function normalize(segments: Segment[]): Segment[] {
   const out: Segment[] = [];
   let lastType = '';
-  let cx = 0, cy = 0;
-  let subx = 0, suby = 0;
-  let lcx = 0, lcy = 0;
+  let cx = 0,
+    cy = 0;
+  let subx = 0,
+    suby = 0;
+  let lcx = 0,
+    lcy = 0;
   for (const { key, data } of segments) {
     switch (key) {
       case 'M':
@@ -274,7 +283,8 @@ export function normalize(segments: Segment[]): Segment[] {
         out.push({ key: 'L', data: [cx, cy] });
         break;
       case 'S': {
-        let cx1 = 0, cy1 = 0;
+        let cx1 = 0,
+          cy1 = 0;
         if (lastType === 'C' || lastType === 'S') {
           cx1 = cx + (cx - lcx);
           cy1 = cy + (cy - lcy);
@@ -291,7 +301,8 @@ export function normalize(segments: Segment[]): Segment[] {
       }
       case 'T': {
         const [x, y] = data;
-        let x1 = 0, y1 = 0;
+        let x1 = 0,
+          y1 = 0;
         if (lastType === 'Q' || lastType === 'T') {
           x1 = cx + (cx - lcx);
           y1 = cy + (cy - lcy);
@@ -299,10 +310,10 @@ export function normalize(segments: Segment[]): Segment[] {
           x1 = cx;
           y1 = cy;
         }
-        const cx1 = cx + 2 * (x1 - cx) / 3;
-        const cy1 = cy + 2 * (y1 - cy) / 3;
-        const cx2 = x + 2 * (x1 - x) / 3;
-        const cy2 = y + 2 * (y1 - y) / 3;
+        const cx1 = cx + (2 * (x1 - cx)) / 3;
+        const cy1 = cy + (2 * (y1 - cy)) / 3;
+        const cx2 = x + (2 * (x1 - x)) / 3;
+        const cy2 = y + (2 * (y1 - y)) / 3;
         out.push({ key: 'C', data: [cx1, cy1, cx2, cy2, x, y] });
         lcx = x1;
         lcy = y1;
@@ -312,10 +323,10 @@ export function normalize(segments: Segment[]): Segment[] {
       }
       case 'Q': {
         const [x1, y1, x, y] = data;
-        const cx1 = cx + 2 * (x1 - cx) / 3;
-        const cy1 = cy + 2 * (y1 - cy) / 3;
-        const cx2 = x + 2 * (x1 - x) / 3;
-        const cy2 = y + 2 * (y1 - y) / 3;
+        const cx1 = cx + (2 * (x1 - cx)) / 3;
+        const cy1 = cy + (2 * (y1 - cy)) / 3;
+        const cx2 = x + (2 * (x1 - x)) / 3;
+        const cy2 = y + (2 * (y1 - y)) / 3;
         out.push({ key: 'C', data: [cx1, cy1, cx2, cy2, x, y] });
         lcx = x1;
         lcy = y1;
@@ -369,14 +380,23 @@ function rotate(x: number, y: number, angleRad: number): [number, number] {
 }
 
 function arcToCubicCurves(
-  x1: number, y1: number, x2: number, y2: number,
-  r1: number, r2: number,
-  angle: number, largeArcFlag: number, sweepFlag: number,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  r1: number,
+  r2: number,
+  angle: number,
+  largeArcFlag: number,
+  sweepFlag: number,
   recursive?: [number, number, number, number],
 ): number[][] {
   const angleRad = degToRad(angle);
   let params: number[][] = [];
-  let f1 = 0, f2 = 0, cx = 0, cy = 0;
+  let f1 = 0,
+    f2 = 0,
+    cx = 0,
+    cy = 0;
   if (recursive) {
     [f1, f2, cx, cy] = recursive;
   } else {
@@ -390,14 +410,14 @@ function arcToCubicCurves(
       r1 = h * r1;
       r2 = h * r2;
     }
-    const sign = (largeArcFlag === sweepFlag) ? -1 : 1;
+    const sign = largeArcFlag === sweepFlag ? -1 : 1;
     const r1Pow = r1 * r1;
     const r2Pow = r2 * r2;
     const left = r1Pow * r2Pow - r1Pow * y * y - r2Pow * x * x;
     const right = r1Pow * y * y + r2Pow * x * x;
     const k = sign * Math.sqrt(Math.abs(left / right));
-    cx = k * r1 * y / r2 + (x1 + x2) / 2;
-    cy = k * -r2 * x / r1 + (y1 + y2) / 2;
+    cx = (k * r1 * y) / r2 + (x1 + x2) / 2;
+    cy = (k * -r2 * x) / r1 + (y1 + y2) / 2;
     f1 = Math.asin(parseFloat(((y1 - cy) / r2).toFixed(9)));
     f2 = Math.asin(parseFloat(((y2 - cy) / r2).toFixed(9)));
     if (x1 < cx) f1 = Math.PI - f1;
@@ -408,14 +428,14 @@ function arcToCubicCurves(
     if (!sweepFlag && f2 > f1) f2 = f2 - Math.PI * 2;
   }
   let df = f2 - f1;
-  if (Math.abs(df) > (Math.PI * 120 / 180)) {
+  if (Math.abs(df) > (Math.PI * 120) / 180) {
     const f2old = f2;
     const x2old = x2;
     const y2old = y2;
     if (sweepFlag && f2 > f1) {
-      f2 = f1 + (Math.PI * 120 / 180) * 1;
+      f2 = f1 + ((Math.PI * 120) / 180) * 1;
     } else {
-      f2 = f1 + (Math.PI * 120 / 180) * -1;
+      f2 = f1 + ((Math.PI * 120) / 180) * -1;
     }
     x2 = cx + r1 * Math.cos(f2);
     y2 = cy + r2 * Math.sin(f2);
@@ -427,8 +447,8 @@ function arcToCubicCurves(
   const c2 = Math.cos(f2);
   const s2 = Math.sin(f2);
   const t = Math.tan(df / 4);
-  const hx = 4 / 3 * r1 * t;
-  const hy = 4 / 3 * r2 * t;
+  const hx = (4 / 3) * r1 * t;
+  const hy = (4 / 3) * r2 * t;
   const m1: [number, number] = [x1, y1];
   const m2: [number, number] = [x1 + hx * s1, y1 - hy * c1];
   const m3: [number, number] = [x2 + hx * s2, y2 - hy * c2];
@@ -475,7 +495,7 @@ export function pointsOnPath(path: string, tolerance?: number, distance?: number
 
   const appendPendingCurve = () => {
     if (pendingCurve.length >= 4) {
-      currentPoints.push(...pointsOnBezierCurves(pendingCurve, tolerance) as Pt[]);
+      currentPoints.push(...(pointsOnBezierCurves(pendingCurve, tolerance) as Pt[]));
     }
     pendingCurve = [];
   };

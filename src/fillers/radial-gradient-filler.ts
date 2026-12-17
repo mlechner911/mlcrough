@@ -24,7 +24,10 @@ export class RadialGradientFiller implements PatternFiller {
     }
 
     // 1. Calculate bounding box and center
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    let minX = Infinity,
+      minY = Infinity,
+      maxX = -Infinity,
+      maxY = -Infinity;
     polygonList.forEach((poly) => {
       poly.forEach((p) => {
         minX = Math.min(minX, p[0]);
@@ -59,16 +62,18 @@ export class RadialGradientFiller implements PatternFiller {
 
     const [min, max] = o.opacityRange || [0.1, 1.0];
 
-    return groups.map((ops, i): OpSet | null => {
-      if (ops.length === 0) return null;
-      const avgRelDist = groupDistances[i] / groupCounts[i];
-      return {
-        type: 'fillSketch',
-        ops,
-        options: {
-          opacity: max - (avgRelDist * (max - min)), // Brighter at center (max), fades at edges (min)
-        },
-      };
-    }).filter((res): res is OpSet => res !== null);
+    return groups
+      .map((ops, i): OpSet | null => {
+        if (ops.length === 0) return null;
+        const avgRelDist = groupDistances[i] / groupCounts[i];
+        return {
+          type: 'fillSketch',
+          ops,
+          options: {
+            opacity: max - avgRelDist * (max - min), // Brighter at center (max), fades at edges (min)
+          },
+        };
+      })
+      .filter((res): res is OpSet => res !== null);
   }
 }

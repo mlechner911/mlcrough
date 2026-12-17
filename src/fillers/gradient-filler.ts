@@ -36,16 +36,18 @@ export class GradientFiller implements PatternFiller {
 
     const [min, max] = o.opacityRange || [0.1, 1.0];
 
-    return groups.filter((ops) => ops.length > 0).map((ops, i) => {
-      // Find the average relative position of this group to determine its opacity
-      const rel = i / (groups.length - 1 || 1);
-      return {
-        type: 'fillSketch',
-        ops,
-        options: {
-          opacity: max - (rel * (max - min)), // Fade from max to min
-        },
-      };
-    });
+    return groups
+      .filter((ops) => ops.length > 0)
+      .map((ops, i) => {
+        // Find the average relative position of this group to determine its opacity
+        const rel = i / (groups.length - 1 || 1);
+        return {
+          type: 'fillSketch',
+          ops,
+          options: {
+            opacity: max - rel * (max - min), // Fade from max to min
+          },
+        };
+      });
   }
 }

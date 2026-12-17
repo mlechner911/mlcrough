@@ -66,7 +66,7 @@ export class MLCRoughRenderer implements RenderHelper {
     const len = (points || []).length;
     if (len > 2) {
       const ops: Op[] = [];
-      for (let i = 0; i < (len - 1); i++) {
+      for (let i = 0; i < len - 1; i++) {
         ops.push(...doubleLine(points[i][0], points[i][1], points[i + 1][0], points[i + 1][1], this.ctx));
       }
       if (close) {
@@ -105,16 +105,20 @@ export class MLCRoughRenderer implements RenderHelper {
   curve(inputPoints: Point[] | Point[][]): OpSet {
     if (inputPoints.length) {
       const p1 = inputPoints[0];
-      const pointsList = (typeof p1[0] === 'number') ? [inputPoints as Point[]] : inputPoints as Point[][];
+      const pointsList = typeof p1[0] === 'number' ? [inputPoints as Point[]] : (inputPoints as Point[][]);
 
       const o1 = curveWithOffset(pointsList[0], 1 * (1 + this.ctx.options.roughness * 0.2), this.ctx);
-      const o2 = this.ctx.options.disableMultiStroke ? [] : curveWithOffset(pointsList[0], 1.5 * (1 + this.ctx.options.roughness * 0.22), this.cloneOptionsAlterSeed(this.ctx));
+      const o2 = this.ctx.options.disableMultiStroke
+        ? []
+        : curveWithOffset(pointsList[0], 1.5 * (1 + this.ctx.options.roughness * 0.22), this.cloneOptionsAlterSeed(this.ctx));
 
       for (let i = 1; i < pointsList.length; i++) {
         const points = pointsList[i];
         if (points.length) {
           const underlay = curveWithOffset(points, 1 * (1 + this.ctx.options.roughness * 0.2), this.ctx);
-          const overlay = this.ctx.options.disableMultiStroke ? [] : curveWithOffset(points, 1.5 * (1 + this.ctx.options.roughness * 0.22), this.cloneOptionsAlterSeed(this.ctx));
+          const overlay = this.ctx.options.disableMultiStroke
+            ? []
+            : curveWithOffset(points, 1.5 * (1 + this.ctx.options.roughness * 0.22), this.cloneOptionsAlterSeed(this.ctx));
           for (const item of underlay) {
             if (item.op !== 'move') {
               o1.push(item);
@@ -160,9 +164,18 @@ export class MLCRoughRenderer implements RenderHelper {
    * Generates operations for an ellipse using provided parameters.
    */
   ellipseWithParams(x: number, y: number, ellipseParams: EllipseParams): EllipseResult {
-    const [ap1, cp1] = computeEllipsePoints(ellipseParams.increment, x, y, ellipseParams.rx, ellipseParams.ry, 1, ellipseParams.increment * offset(0.1, offset(0.4, 1, this.ctx), this.ctx), this.ctx);
+    const [ap1, cp1] = computeEllipsePoints(
+      ellipseParams.increment,
+      x,
+      y,
+      ellipseParams.rx,
+      ellipseParams.ry,
+      1,
+      ellipseParams.increment * offset(0.1, offset(0.4, 1, this.ctx), this.ctx),
+      this.ctx,
+    );
     let o1 = curve(ap1, null, this.ctx);
-    if ((!this.ctx.options.disableMultiStroke) && (this.ctx.options.roughness !== 0)) {
+    if (!this.ctx.options.disableMultiStroke && this.ctx.options.roughness !== 0) {
       const [ap2] = computeEllipsePoints(ellipseParams.increment, x, y, ellipseParams.rx, ellipseParams.ry, 1.5, 0, this.ctx);
       const o2 = curve(ap2, null, this.ctx);
       o1 = o1.concat(o2);
@@ -189,7 +202,7 @@ export class MLCRoughRenderer implements RenderHelper {
       strt += Math.PI * 2;
       stp += Math.PI * 2;
     }
-    if ((stp - strt) > (Math.PI * 2)) {
+    if (stp - strt > Math.PI * 2) {
       strt = 0;
       stp = Math.PI * 2;
     }
@@ -207,10 +220,7 @@ export class MLCRoughRenderer implements RenderHelper {
           ...doubleLine(cx, cy, cx + rx * Math.cos(stp), cy + ry * Math.sin(stp), this.ctx),
         );
       } else {
-        ops.push(
-          { op: 'lineTo', data: [cx, cy] },
-          { op: 'lineTo', data: [cx + rx * Math.cos(strt), cy + ry * Math.sin(strt)] },
-        );
+        ops.push({ op: 'lineTo', data: [cx, cy] }, { op: 'lineTo', data: [cx + rx * Math.cos(strt), cy + ry * Math.sin(strt)] });
       }
     }
     return { type: 'path', ops };
@@ -295,7 +305,7 @@ export class MLCRoughRenderer implements RenderHelper {
       strt += Math.PI * 2;
       stp += Math.PI * 2;
     }
-    if ((stp - strt) > (Math.PI * 2)) {
+    if (stp - strt > Math.PI * 2) {
       strt = 0;
       stp = Math.PI * 2;
     }

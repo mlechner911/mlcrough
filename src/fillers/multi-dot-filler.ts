@@ -37,20 +37,20 @@ export class MultiDotFiller implements PatternFiller {
     }
     const ro = gap / 4;
 
-    const random = () => o.randomizer ? o.randomizer.next() : Math.random();
+    const random = () => (o.randomizer ? o.randomizer.next() : Math.random());
 
     for (const line of lines) {
       const length = lineLength(line);
       const dl = length / gap;
       const count = Math.ceil(dl) - 1;
-      const offset = length - (count * gap);
-      const x = ((line[0][0] + line[1][0]) / 2) - (gap / 4);
+      const offset = length - count * gap;
+      const x = (line[0][0] + line[1][0]) / 2 - gap / 4;
       const minY = Math.min(line[0][1], line[1][1]);
 
       for (let i = 0; i < count; i++) {
-        const y = minY + offset + (i * gap);
-        const cx = (x - ro) + random() * 2 * ro;
-        const cy = (y - ro) + random() * 2 * ro;
+        const y = minY + offset + i * gap;
+        const cx = x - ro + random() * 2 * ro;
+        const cy = y - ro + random() * 2 * ro;
         const el = this.helper.ellipse(cx, cy, fweight, fweight, o);
 
         // Randomly assign to an opacity group

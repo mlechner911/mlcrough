@@ -56,8 +56,17 @@ Examples:
 `;
 
 const FILL_STYLES: FillStyle[] = [
-  'hachure', 'solid', 'zigzag', 'cross-hatch', 'dots', 'dashed',
-  'zigzag-line', 'multi-hachure', 'gradient', 'radial-gradient', 'multi-dots',
+  'hachure',
+  'solid',
+  'zigzag',
+  'cross-hatch',
+  'dots',
+  'dashed',
+  'zigzag-line',
+  'multi-hachure',
+  'gradient',
+  'radial-gradient',
+  'multi-dots',
 ];
 
 function fail(message: string): never {
@@ -69,7 +78,9 @@ function readStdin(): Promise<string> {
   return new Promise((resolve, reject) => {
     let data = '';
     process.stdin.setEncoding('utf8');
-    process.stdin.on('data', (chunk) => { data += chunk; });
+    process.stdin.on('data', (chunk) => {
+      data += chunk;
+    });
     process.stdin.on('end', () => resolve(data));
     process.stdin.on('error', reject);
   });
@@ -98,26 +109,55 @@ export async function main(argv: string[]): Promise<void> {
     const value = (): string | undefined => (attached !== undefined ? attached : argv[++i]);
 
     switch (arg) {
-      case '-h': case '--help':
+      case '-h':
+      case '--help':
         process.stdout.write(USAGE);
         return;
-      case '-v': case '--version':
+      case '-v':
+      case '--version':
         process.stdout.write(`${VERSION}\n`);
         return;
-      case '-o': case '--out': output = value() ?? fail('-o needs a file name'); break;
-      case '-r': case '--roughness': options.roughness = number(arg, value()); break;
-      case '-b': case '--bowing': options.bowing = number(arg, value()); break;
-      case '--stroke-width': options.strokeWidth = number(arg, value()); break;
-      case '--hachure-angle': options.hachureAngle = number(arg, value()); break;
-      case '--hachure-gap': options.hachureGap = number(arg, value()); break;
-      case '--seed': options.seed = number(arg, value()); break;
-      case '--padding': options.padding = number(arg, value()); break;
-      case '--fill': options.fill = value() ?? fail('--fill needs a color'); break;
-      case '--stroke': options.stroke = value() ?? fail('--stroke needs a color'); break;
-      case '--include-defs': options.includeDefs = true; break;
+      case '-o':
+      case '--out':
+        output = value() ?? fail('-o needs a file name');
+        break;
+      case '-r':
+      case '--roughness':
+        options.roughness = number(arg, value());
+        break;
+      case '-b':
+      case '--bowing':
+        options.bowing = number(arg, value());
+        break;
+      case '--stroke-width':
+        options.strokeWidth = number(arg, value());
+        break;
+      case '--hachure-angle':
+        options.hachureAngle = number(arg, value());
+        break;
+      case '--hachure-gap':
+        options.hachureGap = number(arg, value());
+        break;
+      case '--seed':
+        options.seed = number(arg, value());
+        break;
+      case '--padding':
+        options.padding = number(arg, value());
+        break;
+      case '--fill':
+        options.fill = value() ?? fail('--fill needs a color');
+        break;
+      case '--stroke':
+        options.stroke = value() ?? fail('--stroke needs a color');
+        break;
+      case '--include-defs':
+        options.includeDefs = true;
+        break;
       // Bare flag means white; a colour is given attached, as
       // `--text-background=#fffdf5`.
-      case '--text-background': options.textBackground = attached ?? true; break;
+      case '--text-background':
+        options.textBackground = attached ?? true;
+        break;
       case '--fill-style': {
         const style = value() as FillStyle;
         if (!FILL_STYLES.includes(style)) fail(`unknown fill style "${style}", expected one of: ${FILL_STYLES.join(', ')}`);

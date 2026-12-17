@@ -42,9 +42,9 @@ const GEOMETRY: Record<string, string[]> = {
  * is made of strokes, so there the fill colour is a stroke colour.
  */
 const PAINT: Record<string, Partial<Record<OpSetType, string>>> = {
-  'fill': { fillPath: 'fill', fillSketch: 'stroke' },
+  fill: { fillPath: 'fill', fillSketch: 'stroke' },
   'fill-opacity': { fillPath: 'fill-opacity', fillSketch: 'stroke-opacity' },
-  'stroke': { path: 'stroke' },
+  stroke: { path: 'stroke' },
   'stroke-opacity': { path: 'stroke-opacity' },
   'stroke-width': { path: 'stroke-width' },
   'stroke-dasharray': { path: 'stroke-dasharray' },
@@ -84,9 +84,7 @@ export function collectRemoteAnimations(nodes: XmlNode[]): Map<string, XmlElemen
 }
 
 function isGroupLevel(animation: XmlElement): boolean {
-  return animation.tag === 'animateTransform'
-    || animation.tag === 'animateMotion'
-    || GROUP_LEVEL.has(animation.attrs['attributeName']);
+  return animation.tag === 'animateTransform' || animation.tag === 'animateMotion' || GROUP_LEVEL.has(animation.attrs['attributeName']);
 }
 
 /**
@@ -94,8 +92,9 @@ function isGroupLevel(animation: XmlElement): boolean {
  * `begin="click"`. Moved to a single path it would only react to that path.
  */
 function waitsForEvent(animation: XmlElement): boolean {
-  return ['begin', 'end'].some((name) => (animation.attrs[name] ?? '').split(';')
-    .some((part) => /^[a-z]+\s*([+-]|$)/i.test(part.trim()) && part.trim() !== 'indefinite'));
+  return ['begin', 'end'].some((name) =>
+    (animation.attrs[name] ?? '').split(';').some((part) => /^[a-z]+\s*([+-]|$)/i.test(part.trim()) && part.trim() !== 'indefinite'),
+  );
 }
 
 /** Where an animation inside a shape has to go, or null if it has no place. */
@@ -129,8 +128,7 @@ export function planAnimations(el: XmlElement, remote: XmlElement[]): AnimationP
 /** The attributes of a container that SMIL animates, for its children to inherit. */
 export function paintAnimatedBy(el: XmlElement, remote: XmlElement[]): string[] {
   const inside = el.children.filter((c): c is XmlElement => c.type === 'element' && ANIMATIONS.has(c.tag));
-  return [...inside.filter((a) => hrefOf(a) === undefined), ...remote]
-    .flatMap((a) => a.attrs['attributeName'] ?? []);
+  return [...inside.filter((a) => hrefOf(a) === undefined), ...remote].flatMap((a) => a.attrs['attributeName'] ?? []);
 }
 
 /** Turns a parsed element into a node of the drawing, with attributes replaced. */
@@ -163,14 +161,20 @@ function keyframes(animation: XmlElement, el: XmlElement): string[] | null {
   const a = animation.attrs;
   if (a['additive'] === 'sum' || a['accumulate'] === 'sum' || a['calcMode'] === 'paced') return null;
   if (animation.tag === 'set') return a['to'] ? [a['to']] : null;
-  if (a['values']) return a['values'].split(';').map((v) => v.trim()).filter(Boolean);
+  if (a['values'])
+    return a['values']
+      .split(';')
+      .map((v) => v.trim())
+      .filter(Boolean);
   const from = a['from'] ?? el.attrs[a['attributeName']];
   return from && a['to'] ? [from, a['to']] : null;
 }
 
 /** Everything about an animation except its values, in comparable form. */
 function timingOf(animation: XmlElement): string {
-  const timing = Object.entries(animation.attrs).filter(([name]) => !VALUE_ATTRS.has(name)).sort();
+  const timing = Object.entries(animation.attrs)
+    .filter(([name]) => !VALUE_ATTRS.has(name))
+    .sort();
   return animation.tag + JSON.stringify(timing);
 }
 
@@ -186,7 +190,9 @@ function geometryFrames(animations: XmlElement[], el: XmlElement): Attrs[] | nul
   if (!count || tracks.some((t) => t?.length !== count)) return null;
   return Array.from({ length: count }, (_, i) => {
     const attrs = { ...el.attrs };
-    animations.forEach((a, k) => { attrs[a.attrs['attributeName']] = tracks[k]![i]; });
+    animations.forEach((a, k) => {
+      attrs[a.attrs['attributeName']] = tracks[k]![i];
+    });
     return attrs;
   });
 }

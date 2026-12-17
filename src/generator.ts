@@ -98,7 +98,12 @@ export class MLCRoughGenerator {
     const paths = [];
     const outline = renderer.rectangle(x, y, width, height);
     if (o.fill) {
-      const points: Point[] = [[x, y], [x + width, y], [x + width, y + height], [x, y + height]];
+      const points: Point[] = [
+        [x, y],
+        [x + width, y],
+        [x + width, y + height],
+        [x, y + height],
+      ];
       if (o.fillStyle === 'solid') {
         paths.push(renderer.solidFillPolygon([points]));
       } else {
@@ -175,7 +180,16 @@ export class MLCRoughGenerator {
    * @param closed Whether the arc should be closed.
    * @param options Optional options to customize the arc.
    */
-  arc(x: number, y: number, width: number, height: number, start: number, stop: number, closed: boolean = false, options?: Options): Drawable {
+  arc(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    start: number,
+    stop: number,
+    closed: boolean = false,
+    options?: Options,
+  ): Drawable {
     const o = this._o(options);
     const renderer = new MLCRoughRenderer(o);
     const paths = [];
@@ -210,7 +224,11 @@ export class MLCRoughGenerator {
     const outline = renderer.curve(points);
     if (o.fill && o.fill !== NOS) {
       if (o.fillStyle === 'solid') {
-        const fillRenderer = new MLCRoughRenderer({ ...o, disableMultiStroke: true, roughness: o.roughness ? (o.roughness + o.fillShapeRoughnessGain) : 0 });
+        const fillRenderer = new MLCRoughRenderer({
+          ...o,
+          disableMultiStroke: true,
+          roughness: o.roughness ? o.roughness + o.fillShapeRoughnessGain : 0,
+        });
         const fillShape = fillRenderer.curve(points);
         paths.push({
           type: 'fillPath',
@@ -221,17 +239,14 @@ export class MLCRoughGenerator {
         const inputPoints = points;
         if (inputPoints.length) {
           const p1 = inputPoints[0];
-          const pointsList = (typeof p1[0] === 'number') ? [inputPoints as Point[]] : inputPoints as Point[][];
+          const pointsList = typeof p1[0] === 'number' ? [inputPoints as Point[]] : (inputPoints as Point[][]);
           for (const points of pointsList) {
             if (points.length < 3) {
               polyPoints.push(...points);
             } else if (points.length === 3) {
-              polyPoints.push(...pointsOnBezierCurves(curveToBezier([
-                points[0],
-                points[0],
-                points[1],
-                points[2],
-              ]), 10, (1 + o.roughness) / 2));
+              polyPoints.push(
+                ...pointsOnBezierCurves(curveToBezier([points[0], points[0], points[1], points[2]]), 10, (1 + o.roughness) / 2),
+              );
             } else {
               polyPoints.push(...pointsOnBezierCurves(curveToBezier(points), 10, (1 + o.roughness) / 2));
             }
@@ -287,15 +302,19 @@ export class MLCRoughGenerator {
 
     const hasFill = o.fill && o.fill !== 'transparent' && o.fill !== NOS;
     const hasStroke = o.stroke !== NOS;
-    const simplified = !!(o.simplification && (o.simplification < 1));
-    const distance = simplified ? (4 - 4 * (o.simplification || 1)) : ((1 + o.roughness) / 2);
+    const simplified = !!(o.simplification && o.simplification < 1);
+    const distance = simplified ? 4 - 4 * (o.simplification || 1) : (1 + o.roughness) / 2;
     const sets = pointsOnPath(d, 1, distance);
     const shape = renderer.svgPath(d);
 
     if (hasFill) {
       if (o.fillStyle === 'solid') {
         if (sets.length === 1) {
-          const fillRenderer = new MLCRoughRenderer({ ...o, disableMultiStroke: true, roughness: o.roughness ? (o.roughness + o.fillShapeRoughnessGain) : 0 });
+          const fillRenderer = new MLCRoughRenderer({
+            ...o,
+            disableMultiStroke: true,
+            roughness: o.roughness ? o.roughness + o.fillShapeRoughnessGain : 0,
+          });
           const fillShape = fillRenderer.svgPath(d);
           paths.push({
             type: 'fillPath',
@@ -329,7 +348,7 @@ export class MLCRoughGenerator {
   opsToPath(drawing: OpSet, fixedDecimals?: number): string {
     let path = '';
     for (const item of drawing.ops) {
-      const data = ((typeof fixedDecimals === 'number') && fixedDecimals >= 0) ? (item.data.map((d) => +d.toFixed(fixedDecimals))) : item.data;
+      const data = typeof fixedDecimals === 'number' && fixedDecimals >= 0 ? item.data.map((d) => +d.toFixed(fixedDecimals)) : item.data;
       switch (item.op) {
         case 'move':
           path += `M${data[0]} ${data[1]} `;

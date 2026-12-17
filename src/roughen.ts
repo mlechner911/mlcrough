@@ -20,7 +20,14 @@ import type { Point } from './geometry';
 import { MLCRoughGenerator } from './generator';
 import { attachAnimations, collectRemoteAnimations, paintAnimatedBy, planAnimations } from './animate';
 import {
-  type Keyframes, animatedProps, isPortable, livePaint, motionAttrs, parseKeyframes, releasePaint, shieldSketch,
+  type Keyframes,
+  animatedProps,
+  isPortable,
+  livePaint,
+  motionAttrs,
+  parseKeyframes,
+  releasePaint,
+  shieldSketch,
 } from './css-motion';
 import { MLCRoughSVG, StringRenderer, serializeSVG } from './svg';
 import { type CssRule, type StyledElement, cascade, parseInlineStyle, parseStylesheet } from './css';
@@ -39,15 +46,39 @@ const SHAPES = new Set(['rect', 'circle', 'ellipse', 'line', 'polyline', 'polygo
  * clipping cleanly.
  */
 const OPAQUE_SUBTREES = new Set([
-  'defs', 'clipPath', 'mask', 'marker', 'pattern', 'symbol',
-  'text', 'foreignObject', 'style', 'script', 'metadata', 'title', 'desc',
+  'defs',
+  'clipPath',
+  'mask',
+  'marker',
+  'pattern',
+  'symbol',
+  'text',
+  'foreignObject',
+  'style',
+  'script',
+  'metadata',
+  'title',
+  'desc',
 ]);
 
 /** Presentation attributes that take part in the cascade. */
 const PRESENTATION = [
-  'fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-dashoffset',
-  'opacity', 'fill-opacity', 'stroke-opacity', 'display', 'visibility', 'color',
-  'font-size', 'text-anchor', 'pointer-events', 'stroke-linecap', 'stroke-linejoin',
+  'fill',
+  'stroke',
+  'stroke-width',
+  'stroke-dasharray',
+  'stroke-dashoffset',
+  'opacity',
+  'fill-opacity',
+  'stroke-opacity',
+  'display',
+  'visibility',
+  'color',
+  'font-size',
+  'text-anchor',
+  'pointer-events',
+  'stroke-linecap',
+  'stroke-linejoin',
 ];
 
 /**
@@ -55,9 +86,18 @@ const PRESENTATION = [
  * Line caps and joins do, but the drawn paths inherit those by themselves.
  */
 const INHERITED = [
-  'fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-dashoffset',
-  'fill-opacity', 'stroke-opacity', 'visibility', 'color',
-  'font-size', 'text-anchor', 'pointer-events',
+  'fill',
+  'stroke',
+  'stroke-width',
+  'stroke-dasharray',
+  'stroke-dashoffset',
+  'fill-opacity',
+  'stroke-opacity',
+  'visibility',
+  'color',
+  'font-size',
+  'text-anchor',
+  'pointer-events',
 ];
 
 /** How the plate behind a label is drawn. See `RoughenOptions.textBackground`. */
@@ -126,7 +166,11 @@ function length(value: string | undefined, fallback: number): number {
 /** Parses an SVG `points` list into point pairs. */
 function parsePoints(value: string | undefined): Point[] {
   if (!value) return [];
-  const numbers = value.trim().split(/[\s,]+/).map(parseFloat).filter((n) => Number.isFinite(n));
+  const numbers = value
+    .trim()
+    .split(/[\s,]+/)
+    .map(parseFloat)
+    .filter((n) => Number.isFinite(n));
   const points: Point[] = [];
   for (let i = 0; i + 1 < numbers.length; i += 2) points.push([numbers[i], numbers[i + 1]]);
   return points;
@@ -210,7 +254,7 @@ export function roughen(svg: string, options?: RoughenOptions): string {
   const { onShape, includeDefs, padding, textBackground, ...drawOptions } = settings;
   const plate = resolveTextBackground(textBackground);
   const baseSeed = drawOptions.seed ?? 1;
-  const pad = padding ?? (2 + 2 * (drawOptions.roughness ?? 1));
+  const pad = padding ?? 2 + 2 * (drawOptions.roughness ?? 1);
 
   const tree = parseXml(svg);
   const css = collectStyles(tree);
@@ -267,7 +311,10 @@ export function roughen(svg: string, options?: RoughenOptions): string {
   walk(tree, [], {}, []);
   if (pad > 0) {
     for (const node of tree) {
-      if (node.type === 'element' && node.tag === 'svg') { padViewport(node, pad); break; }
+      if (node.type === 'element' && node.tag === 'svg') {
+        padViewport(node, pad);
+        break;
+      }
     }
   }
   return serializeXml(tree);
@@ -283,7 +330,10 @@ function padViewport(svg: XmlElement, pad: number): void {
   const viewBox = svg.attrs['viewBox'];
   let next: string | null = null;
   if (viewBox) {
-    const n = viewBox.trim().split(/[\s,]+/).map(parseFloat);
+    const n = viewBox
+      .trim()
+      .split(/[\s,]+/)
+      .map(parseFloat);
     if (n.length === 4 && n.every(Number.isFinite)) {
       next = `${n[0] - pad} ${n[1] - pad} ${n[2] + 2 * pad} ${n[3] + 2 * pad}`;
     }
@@ -323,12 +373,7 @@ function collectStyles(nodes: XmlNode[]): string[] {
 }
 
 /** Applies the cascade for one element: inherited → attributes → CSS → inline. */
-function computeStyle(
-  el: XmlElement,
-  stack: StyledElement[],
-  rules: CssRule[],
-  inherited: Record<string, string>,
-): Record<string, string> {
+function computeStyle(el: XmlElement, stack: StyledElement[], rules: CssRule[], inherited: Record<string, string>): Record<string, string> {
   const style: Record<string, string> = { ...inherited };
   for (const prop of PRESENTATION) {
     const value = usable(el.attrs[prop]);
@@ -376,7 +421,10 @@ function redraw(doc: Document, shape: Placed, extra: Options): string | null {
 
   carryMarkers(group, el);
   const carried = attachAnimations(
-    animations, el, group, drawable.sets,
+    animations,
+    el,
+    group,
+    drawable.sets,
     (attrs) => draw(rc.generator, el.tag, attrs, shapeOptions),
     (set) => rc.opsToPath(set, drawable.options.fixedDecimalPlaceDigits),
   );
@@ -454,9 +502,7 @@ function paintOptions(style: Record<string, string>, extra: Options): Options | 
  * The attributes of the replacement group, with the drawn paths set up to
  * inherit what is animated — or null if one of them cannot.
  */
-function groupAttrs(
-  doc: Document, shape: Placed, group: SVGNode, sets: OpSet[], ownLive: string[],
-): Record<string, string> | null {
+function groupAttrs(doc: Document, shape: Placed, group: SVGNode, sets: OpSet[], ownLive: string[]): Record<string, string> | null {
   const { el, style, stack } = shape;
   const live = [...ownLive, ...inheritedLive(doc, shape)];
   if (!releasePaint(group, sets, live)) return null;
@@ -513,7 +559,10 @@ function wrapperAttrs(el: XmlElement, style: Record<string, string>): Record<str
 function dashPattern(style: Record<string, string>): number[] | undefined {
   const dash = usable(style['stroke-dasharray']);
   if (!dash || dash === 'none') return undefined;
-  const pattern = dash.split(/[\s,]+/).map(parseFloat).filter((n) => Number.isFinite(n));
+  const pattern = dash
+    .split(/[\s,]+/)
+    .map(parseFloat)
+    .filter((n) => Number.isFinite(n));
   return pattern.some((n) => n > 0) ? pattern : undefined;
 }
 
@@ -521,29 +570,38 @@ function dashPattern(style: Record<string, string>): number[] | undefined {
 function draw(gen: MLCRoughGenerator, tag: string, a: Record<string, string>, options: Options): Drawable | null {
   switch (tag) {
     case 'rect': {
-      const x = length(a['x'], 0), y = length(a['y'], 0);
-      const w = length(a['width'], NaN), h = length(a['height'], NaN);
+      const x = length(a['x'], 0),
+        y = length(a['y'], 0);
+      const w = length(a['width'], NaN),
+        h = length(a['height'], NaN);
       if (!(w > 0) || !(h > 0) || !Number.isFinite(x) || !Number.isFinite(y)) return null;
-      const rxRaw = length(a['rx'], NaN), ryRaw = length(a['ry'], NaN);
-      const rx = Number.isFinite(rxRaw) ? rxRaw : (Number.isFinite(ryRaw) ? ryRaw : 0);
+      const rxRaw = length(a['rx'], NaN),
+        ryRaw = length(a['ry'], NaN);
+      const rx = Number.isFinite(rxRaw) ? rxRaw : Number.isFinite(ryRaw) ? ryRaw : 0;
       const ry = Number.isFinite(ryRaw) ? ryRaw : rx;
       if (rx > 0 || ry > 0) return gen.path(roundedRectPath(x, y, w, h, rx, ry), options);
       return gen.rectangle(x, y, w, h, options);
     }
     case 'circle': {
-      const cx = length(a['cx'], 0), cy = length(a['cy'], 0), r = length(a['r'], NaN);
+      const cx = length(a['cx'], 0),
+        cy = length(a['cy'], 0),
+        r = length(a['r'], NaN);
       if (!(r > 0) || !Number.isFinite(cx) || !Number.isFinite(cy)) return null;
       return gen.circle(cx, cy, r * 2, options);
     }
     case 'ellipse': {
-      const cx = length(a['cx'], 0), cy = length(a['cy'], 0);
-      const rx = length(a['rx'], NaN), ry = length(a['ry'], NaN);
+      const cx = length(a['cx'], 0),
+        cy = length(a['cy'], 0);
+      const rx = length(a['rx'], NaN),
+        ry = length(a['ry'], NaN);
       if (!(rx > 0) || !(ry > 0) || !Number.isFinite(cx) || !Number.isFinite(cy)) return null;
       return gen.ellipse(cx, cy, rx * 2, ry * 2, options);
     }
     case 'line': {
-      const x1 = length(a['x1'], 0), y1 = length(a['y1'], 0);
-      const x2 = length(a['x2'], 0), y2 = length(a['y2'], 0);
+      const x1 = length(a['x1'], 0),
+        y1 = length(a['y1'], 0);
+      const x2 = length(a['x2'], 0),
+        y2 = length(a['y2'], 0);
       if (![x1, y1, x2, y2].every(Number.isFinite)) return null;
       if (x1 === x2 && y1 === y2) return null;
       return gen.line(x1, y1, x2, y2, { ...options, fill: undefined });
@@ -587,16 +645,21 @@ function carryMarkers(group: SVGNode, el: XmlElement): void {
 }
 
 /** Normalizes the three accepted spellings of the option into one shape. */
-function resolveTextBackground(option: boolean | string | TextBackground | undefined): Required<Pick<TextBackground, 'fill' | 'padding'>> & TextBackground | null {
+function resolveTextBackground(
+  option: boolean | string | TextBackground | undefined,
+): (Required<Pick<TextBackground, 'fill' | 'padding'>> & TextBackground) | null {
   if (!option) return null;
-  const given: TextBackground = typeof option === 'string' ? { fill: option } : (option === true ? {} : option);
+  const given: TextBackground = typeof option === 'string' ? { fill: option } : option === true ? {} : option;
   return { padding: 2, ...given, fill: given.fill ?? '#fff' };
 }
 
 /** The text a label element renders, entity references counted as one character. */
 function labelText(node: XmlNode): string {
   if (node.type === 'raw') {
-    return node.text.replace(/<[^>]*>/g, '').replace(/&[^;\s]{1,10};/g, '\u00b7').trim();
+    return node.text
+      .replace(/<[^>]*>/g, '')
+      .replace(/&[^;\s]{1,10};/g, '\u00b7')
+      .trim();
   }
   return node.children.map(labelText).join(' ').trim();
 }
@@ -608,7 +671,12 @@ function firstNumber(value: string | undefined, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
-interface Box { x: number; y: number; width: number; height: number }
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 /**
  * Where a label sits.
@@ -647,7 +715,11 @@ function labelBox(el: XmlElement, style: Record<string, string>): Box | null {
 }
 
 /** Builds the rect that goes behind a label, or null if it has no box. */
-function textPlate(el: XmlElement, style: Record<string, string>, plate: TextBackground & { fill: string; padding: number }): string | null {
+function textPlate(
+  el: XmlElement,
+  style: Record<string, string>,
+  plate: TextBackground & { fill: string; padding: number },
+): string | null {
   if (style['display'] === 'none' || style['visibility'] === 'hidden') return null;
   const box = labelBox(el, style);
   if (!box) return null;

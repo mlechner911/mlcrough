@@ -72,9 +72,14 @@ tasks:
       - npx tsx bin/render-prodweb-asset.ts
 
   lint:
-    desc: Run the Biome linter
+    desc: Check lint rules and formatting with Biome
     cmds:
       - npm run lint
+
+  format:
+    desc: Format the sources and apply safe lint fixes
+    cmds:
+      - npm run format
 
   clean:
     desc: Remove build artifacts and test output

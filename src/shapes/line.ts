@@ -5,7 +5,7 @@ import { type GeometricContext, offsetOpt } from '../renderer-core.js';
  * Generates operations for a line between two points.
  */
 export function line(x1: number, y1: number, x2: number, y2: number, context: GeometricContext, move: boolean, overlay: boolean): Op[] {
-  const lengthSq = Math.pow((x1 - x2), 2) + Math.pow((y1 - y2), 2);
+  const lengthSq = Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2);
   const length = Math.sqrt(lengthSq);
   let roughnessGain = 1;
   if (length < 200) {
@@ -13,17 +13,17 @@ export function line(x1: number, y1: number, x2: number, y2: number, context: Ge
   } else if (length > 500) {
     roughnessGain = 0.4;
   } else {
-    roughnessGain = (-0.0016668) * length + 1.233334;
+    roughnessGain = -0.0016668 * length + 1.233334;
   }
 
   let off = context.options.maxRandomnessOffset || 0;
-  if ((off * off * 100) > lengthSq) {
+  if (off * off * 100 > lengthSq) {
     off = length / 10;
   }
   const halfOffset = off / 2;
   const divergePoint = 0.2 + context.random() * 0.2;
-  let midDispX = context.options.bowing * context.options.maxRandomnessOffset * (y2 - y1) / 200;
-  let midDispY = context.options.bowing * context.options.maxRandomnessOffset * (x1 - x2) / 200;
+  let midDispX = (context.options.bowing * context.options.maxRandomnessOffset * (y2 - y1)) / 200;
+  let midDispY = (context.options.bowing * context.options.maxRandomnessOffset * (x1 - x2)) / 200;
   midDispX = offsetOpt(midDispX, context, roughnessGain);
   midDispY = offsetOpt(midDispY, context, roughnessGain);
   const ops: Op[] = [];
@@ -33,14 +33,13 @@ export function line(x1: number, y1: number, x2: number, y2: number, context: Ge
   if (move) {
     if (overlay) {
       ops.push({
-        op: 'move', data: [
-          x1 + (preserveVertices ? 0 : randomHalf()),
-          y1 + (preserveVertices ? 0 : randomHalf()),
-        ],
+        op: 'move',
+        data: [x1 + (preserveVertices ? 0 : randomHalf()), y1 + (preserveVertices ? 0 : randomHalf())],
       });
     } else {
       ops.push({
-        op: 'move', data: [
+        op: 'move',
+        data: [
           x1 + (preserveVertices ? 0 : offsetOpt(off, context, roughnessGain)),
           y1 + (preserveVertices ? 0 : offsetOpt(off, context, roughnessGain)),
         ],
